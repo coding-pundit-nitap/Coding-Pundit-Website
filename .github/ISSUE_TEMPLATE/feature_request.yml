@@ -1,0 +1,39 @@
+name: Feature or task
+description: Something to build
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What is the problem or need?
+      description: Describe the need, not the solution. "Visitors cannot find past events" rather than "add a dropdown".
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed approach
+    validations:
+      required: true
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Which part of the platform?
+      options: [Public website, CMS, API, Database, Shared packages, Docs, Infrastructure]
+    validations:
+      required: true
+
+  - type: textarea
+    id: done
+    attributes:
+      label: What does "done" look like?
+      description: The checklist a reviewer will hold the PR against.
+
+  - type: checkboxes
+    id: good-first
+    attributes:
+      label: Scope
+      options:
+        - label: This is suitable for someone new to the codebase
