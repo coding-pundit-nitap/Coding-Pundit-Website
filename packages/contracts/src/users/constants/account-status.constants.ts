@@ -1,0 +1,8 @@
+export const ACCOUNT_STATUS = {
+  PENDING: 'PENDING',
+  ACTIVE: 'ACTIVE',
+  REJECTED: 'REJECTED',
+  SUSPENDED: 'SUSPENDED',
+} as const;
+
+export const CMS_ACCESS_STATUSES = [ACCOUNT_STATUS.ACTIVE] as const;

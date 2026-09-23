@@ -141,3 +141,13 @@ dist
 vite.config.js.timestamp-*
 vite.config.ts.timestamp-*
 .vite/
+
+# --- Coding Pundit monorepo ---
+# Turborepo task cache
+.turbo
+
+# Prisma generated client (regenerate with `pnpm db:generate`)
+packages/db/src/generated
+
+# Local service data (Postgres/MinIO volumes when running docker compose)
+.data

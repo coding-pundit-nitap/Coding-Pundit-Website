@@ -1,0 +1,5 @@
+{
+  "extends": "@pundit/typescript-config/node.json",
+  "compilerOptions": { "noEmit": true, "rootDir": "." },
+  "include": ["src/**/*.ts", "prisma/**/*.ts", "prisma.config.ts"]
+}

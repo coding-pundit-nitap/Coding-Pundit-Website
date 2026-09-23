@@ -1,0 +1,7 @@
+@import '@pundit/ui/styles.css';
+@source "../../../../packages/ui/src";
+
+body {
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+}
