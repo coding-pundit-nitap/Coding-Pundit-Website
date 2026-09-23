@@ -19,6 +19,20 @@ developer's machine and a deployment.
 The client connects through the `@prisma/adapter-pg` driver adapter, configured
 in `src/index.ts`.
 
+### `pnpm db:generate` needs `DATABASE_URL` even though it never connects
+
+`prisma.config.ts` reads `DATABASE_URL` through `env()` to build the config
+object. That happens whether or not the command actually touches the database —
+`generate` only reads `schema.prisma` and writes the typed client, but the
+config still has to load first, and loading it means the variable must resolve.
+
+Locally this is invisible: `packages/db/.env` provides it. In CI there is no
+`.env` file, so `.github/workflows/ci.yml` sets `DATABASE_URL` directly on the
+`db:generate` step — a placeholder connection string, not a real credential,
+matching the local default in `.env.example`. If that step ever starts failing
+with `Cannot resolve environment variable: DATABASE_URL`, that env var on the
+step is what to check first.
+
 ## Commands
 
 Run from the repo root:
