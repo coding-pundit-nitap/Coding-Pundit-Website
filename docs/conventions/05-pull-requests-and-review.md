@@ -54,21 +54,31 @@ Missing this is how someone loses an hour to a broken local setup.
 
 1. **CI green.** Format, lint, typecheck, test, build. No exceptions — a red CI
    that gets merged teaches everyone that CI is optional.
-2. **At least one approving review.** Two for: database migrations, auth or
-   authorization changes, shared package APIs, anything in `docs/architecture/`
-   or `docs/decisions/`.
+2. **An approving review from an admin.** CODEOWNERS requires it on every
+   path — there is no change small enough to skip it.
 3. **All conversations resolved.**
 4. **Branch up to date with `develop`.**
 
 ## Who reviews
 
-`.github/CODEOWNERS` requests reviewers automatically. Anything under
-`packages/`, `tooling/`, `prisma/`, auth, or architecture docs needs a
-maintainer, because those changes reach beyond the author's own work.
+**Two roles, one direction of flow.** Maintainers write the code and open the
+PRs. Admins review, approve, and merge. Every PR needs an admin's approval —
+`.github/CODEOWNERS` makes it a requirement GitHub enforces, not a courtesy.
 
-Anyone may review anything. Reading other people's PRs is the fastest way to
-learn the codebase, and a question from a reviewer who does not know that area
-often finds the thing everyone else assumed.
+A maintainer cannot approve another maintainer's PR to satisfy this — GitHub
+only counts a review from someone CODEOWNERS names, which here is admins only.
+That is deliberate: it keeps one consistent standard across the codebase
+instead of each maintainer holding themselves to a different bar.
+
+**Anyone may still comment.** Requiring an admin's approval does not mean
+maintainers should stay quiet on each other's PRs — a second pair of eyes
+before an admin even looks is how problems get caught earlier and how people
+learn the codebase. Comment freely; just know the merge gate is the admin
+review.
+
+One practical consequence: the admin team is small. If you expect to need a
+same-day merge, say so in the PR and ping them directly — do not open it Friday
+evening and assume it lands.
 
 ## If you are reviewing
 
@@ -148,9 +158,10 @@ watching for your push.
 
 ## Merging
 
-Maintainers merge. **Squash merge** into `develop`, so `develop` reads as one
-entry per change. The PR title becomes the commit message — which is why it
-must follow the commit convention.
+**Admins merge**, once their review approves it and CI is green. **Squash
+merge** into `develop`, so `develop` reads as one entry per change. The PR
+title becomes the commit message — which is why it must follow the commit
+convention.
 
 Your branch is deleted automatically.
 

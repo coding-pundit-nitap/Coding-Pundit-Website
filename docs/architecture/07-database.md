@@ -71,7 +71,8 @@ Migrations are the hardest change to undo, so they get extra process.
 ### Rules
 
 - **Never edit a merged migration.** Someone has already run it. Write a new one.
-- **Migrations need a maintainer's review**, not just any teammate's.
+- **Migrations need an admin's review**, not just any teammate's. `prisma/` is
+  admin-owned in CODEOWNERS, so GitHub requests one automatically.
 - **Renaming a column is three steps** once there is production data: add the
   new column, backfill it, then drop the old one in a later migration. Doing it
   in one step drops the data.

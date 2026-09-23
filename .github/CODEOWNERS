@@ -1,13 +1,1 @@
-*                                 @coding-pundit-nitap/maintainers
-
-/packages/                        @coding-pundit-nitap/maintainers
-/tooling/                         @coding-pundit-nitap/maintainers
-/packages/db/prisma/              @coding-pundit-nitap/maintainers
-
-/apps/api/src/modules/auth/       @coding-pundit-nitap/maintainers
-/apps/api/src/plugins/            @coding-pundit-nitap/maintainers
-
-/docs/architecture/               @coding-pundit-nitap/maintainers
-/docs/decisions/                  @coding-pundit-nitap/maintainers
-
-/.github/                         @coding-pundit-nitap/maintainers
+* @coding-pundit-nitap/coding-club-website-admins

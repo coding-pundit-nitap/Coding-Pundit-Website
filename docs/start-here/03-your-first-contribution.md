@@ -153,9 +153,9 @@ reads, and a clear one gets you a faster, better review.
 
 ## 9. Review
 
-Someone will read your code and leave comments. Expect changes to be requested —
-it happens on nearly every PR, including maintainers'. It is the process
-working, not a judgement of you.
+An admin reviews your PR — that approval is required to merge, not optional.
+Expect changes to be requested; it happens on nearly every PR. It is the
+process working, not a judgement of you.
 
 To respond:
 
@@ -173,8 +173,8 @@ Mark conversations resolved once addressed, then re-request review.
 
 ## 10. Merge
 
-Once approved and CI is green, a maintainer merges your PR into `develop` with a
-squash merge. Your branch is deleted automatically.
+Once an admin approves it and CI is green, they squash-merge your PR into
+`develop`. Your branch is deleted automatically.
 
 ```bash
 git checkout develop

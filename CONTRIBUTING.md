@@ -99,15 +99,15 @@ Every folder has a README with the full rule.
 ## What must pass before merge
 
 - CI green: format, lint, typecheck, test, build
-- At least one approving review (two for migrations, auth, shared packages, or
-  architecture docs)
+- An approving review from an admin — maintainers write and open PRs, admins
+  review, approve, and merge
 - All conversations resolved
 - Branch up to date with `develop`
 
 ## Review
 
-Changes will be requested. This happens on nearly every PR anyone opens,
-maintainers included — it is the process working, not a verdict on you.
+Changes will be requested. This happens on nearly every PR — it is the process
+working, not a verdict on you.
 
 Respond to every comment: "Done", or why you chose differently. **Disagreeing is
 fine and often right.** Say so with your reasoning.

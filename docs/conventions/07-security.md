@@ -34,7 +34,7 @@ belongs in the API.
 
 **Never render unsanitised HTML.** `dangerouslySetInnerHTML` with user content
 is how a stored XSS lands. If rich text is genuinely needed, it gets sanitised
-server-side and reviewed by a maintainer.
+server-side and reviewed by an admin.
 
 ### Building an API endpoint
 
@@ -46,7 +46,7 @@ runtime.
 level without reading the handler.
 
 **Never interpolate into a query.** Prisma parameterises everything; if you ever
-reach for `$queryRawUnsafe`, that needs a maintainer's review and a good reason.
+reach for `$queryRawUnsafe`, that needs an admin's review and a good reason.
 
 **Never return a database row directly.** Serialise through a contract schema —
 that is what stops `passwordHash` reaching a browser because someone added a
@@ -72,7 +72,9 @@ first. In short:
 - Nobody modifies their own roles or status.
 - Every privileged action writes an audit entry.
 
-**Changes here need two reviews, one from a maintainer.**
+**Changes here need two reviews, at least one from an admin.** Auth and
+authorization paths are admin-owned in CODEOWNERS, so GitHub will request them
+for you.
 
 ### Handling uploads
 

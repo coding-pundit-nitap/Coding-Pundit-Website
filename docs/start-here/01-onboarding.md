@@ -85,8 +85,10 @@ tells you whether a missing piece is a bug or simply not built yet.
 
 - Work is tracked as GitHub issues. Pick one, or ask a maintainer.
 - Every change goes through a pull request. Nobody pushes to `main` or
-  `develop`, including maintainers.
-- At least one approving review, plus green CI, before merge.
+  `develop` directly, admins included.
+- Maintainers write and open PRs; admins review, approve, and merge. See
+  [conventions/05-pull-requests-and-review.md](../conventions/05-pull-requests-and-review.md).
+- Green CI plus an admin's approval, before merge.
 - Ask early. A question in the issue thread costs five minutes; a wrong
   approach discovered in review costs your afternoon.
 

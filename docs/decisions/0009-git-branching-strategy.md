@@ -25,7 +25,8 @@ Two protected long-lived branches and short-lived work branches:
 <type>/<issue>-<desc>  ──PR──▶  develop  ──release PR──▶  main
 ```
 
-- Nobody pushes directly to `main` or `develop`, including maintainers.
+- Nobody pushes directly to `main` or `develop`, admins included — even a
+  merge goes through the PR review, not a direct push.
 - Work branches are named `feat/42-homepage-hero`.
 - PRs into `develop` are squash-merged.
 - `develop` into `main` is a merge commit, tagged.

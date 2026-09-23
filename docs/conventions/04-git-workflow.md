@@ -8,9 +8,9 @@
 | `develop`               | Integration. Where finished work accumulates. | Yes       |
 | `<type>/<issue>-<desc>` | Your work                                     | No        |
 
-**Nobody pushes directly to `main` or `develop`.** Not maintainers either. Every
-change arrives by pull request, so every change has been read by someone other
-than its author.
+**Nobody pushes directly to `main` or `develop`.** Not admins either — even a
+merge goes through the PR review, not a direct push. Every change arrives by
+pull request, so every change has been read by someone other than its author.
 
 ```
   feat/42-hero ──┐
@@ -135,7 +135,7 @@ git rebase origin/develop
 | ---------------------------------------- | ---------------------------------------- |
 | Your branch, nobody else has it          | `git rebase origin/develop`              |
 | Someone else has checked out your branch | `git merge origin/develop`               |
-| Bringing a PR into `develop`             | Squash merge (maintainer does this)      |
+| Bringing a PR into `develop`             | Squash merge (an admin does this)        |
 | Bringing `develop` into `main`           | Merge commit (preserves release history) |
 
 **Never rebase a branch someone else is working on.** Rebasing rewrites commit
