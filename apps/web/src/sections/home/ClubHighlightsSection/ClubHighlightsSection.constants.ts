@@ -2,7 +2,7 @@ export { highlights };
 const highlights = [
   {
     id: 1,
-    title: 'Upcoming Events',
+    title: 'Upcoming Club Events',
     items: ['Web Development Workshop', 'DSA Problem Solving', 'Open Source Workshop'],
   },
   {
