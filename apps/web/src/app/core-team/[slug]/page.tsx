@@ -32,8 +32,8 @@ export default async function CoreTeamProfilePage({ params }: Props) {
           Back to About
         </Link>
 
-        <section className="border-border bg-card overflow-hidden rounded-3xl border shadow-xl">
-          <div className="from-primary/20 via-primary/5 to-background flex h-48 items-center justify-center bg-gradient-to-br">
+        <section className="overflow-hidden rounded-3xl border border-emerald-300/60 bg-emerald-50 shadow-xl dark:border-emerald-700/50 dark:bg-emerald-950/40">
+          <div className="flex h-48 items-center justify-center bg-gradient-to-br from-emerald-200/70 via-emerald-100/50 to-emerald-50 dark:from-emerald-900/70 dark:via-emerald-950/60 dark:to-emerald-950">
             {member.avatarUrl ? (
               <img
                 src={member.avatarUrl}

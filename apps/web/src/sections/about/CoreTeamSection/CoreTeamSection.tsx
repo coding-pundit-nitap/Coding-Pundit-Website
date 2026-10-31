@@ -32,7 +32,7 @@ export function CoreTeamSection() {
           {coreTeamMembers.map((member) => (
             <article
               key={member.slug}
-              className="border-border bg-card hover:border-primary/40 group overflow-hidden rounded-2xl border shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:shadow-xl"
+              className="group overflow-hidden rounded-2xl border border-emerald-300/60 bg-emerald-50 shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-500 hover:shadow-xl dark:border-emerald-700/50 dark:bg-emerald-950/40"
             >
               <div className="from-primary/15 via-primary/5 to-background relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br">
                 <div className="bg-primary/10 absolute -right-8 -top-8 size-36 rounded-full blur-3xl transition-transform group-hover:scale-150" />
