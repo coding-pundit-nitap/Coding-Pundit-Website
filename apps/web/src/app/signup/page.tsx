@@ -6,9 +6,7 @@ export default function SignupPage() {
       <div className="w-full max-w-[480px] rounded-2xl bg-white p-8 shadow-lg sm:p-10">
         {/* Logo */}
         <div className="mb-5 flex justify-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#166534] text-3xl font-bold text-white">
-            N
-          </div>
+          <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[#166534] text-3xl font-bold text-white"></div>
         </div>
 
         <h1 className="text-center text-2xl font-bold text-gray-900">NIT AP Coding Club</h1>
