@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { ArrowLeft, Code2, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Code2 } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
 import { coreTeamMembers } from '@/features/core-team/data/core-team.data';
@@ -51,11 +51,6 @@ export default async function CoreTeamProfilePage({ params }: Props) {
             <div className="flex flex-wrap items-center gap-2">
               <span className="border-primary/20 bg-primary/5 text-primary rounded-full border px-3 py-1 text-xs font-semibold">
                 {member.designation}
-              </span>
-
-              <span className="border-border inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs">
-                <ShieldCheck size={13} />
-                {member.systemRole}
               </span>
             </div>
 
