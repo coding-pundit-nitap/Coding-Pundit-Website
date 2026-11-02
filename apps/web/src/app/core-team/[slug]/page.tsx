@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { ArrowLeft, Code2 } from 'lucide-react';
 import { notFound } from 'next/navigation';
 
-import { coreTeamMembers } from '@/features/core-team/data/core-team.data';
+import { coreTeamMembers } from '@/features/core-team';
 
 type Props = {
   params: Promise<{ slug: string }>;

@@ -40,7 +40,7 @@ export default function LoginPage() {
         </div>
 
         <p className="switch-text">
-          Don't have an account? <Link href="/signup">Create Account</Link>
+          Don&apos;t have an account? <Link href="/signup">Create Account</Link>
         </p>
       </div>
     </div>

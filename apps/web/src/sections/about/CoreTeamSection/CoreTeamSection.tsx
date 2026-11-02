@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Code2, ShieldCheck, Users } from 'lucide-react';
 
-import { coreTeamMembers } from '@/features/core-team/data/core-team.data';
+import { coreTeamMembers } from '@/features/core-team';
 
 export function CoreTeamSection() {
   return (
