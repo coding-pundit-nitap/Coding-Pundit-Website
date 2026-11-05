@@ -5,7 +5,7 @@ import { coreTeamMembers } from '@/features/core-team';
 
 export function CoreTeamSection() {
   return (
-    <section className="py-16 sm:py-24">
+    <section id="core-team" className="scroll-mt-24 py-16 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6">
         <div className="mb-12">
           <span className="border-primary/20 bg-primary/5 text-primary inline-flex items-center gap-2 rounded-full border px-4 py-2 text-sm font-medium">
@@ -28,13 +28,13 @@ export function CoreTeamSection() {
           </span>
         </div>
 
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-2">
+        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {coreTeamMembers.map((member) => (
             <article
               key={member.slug}
-              className="group overflow-hidden rounded-2xl border border-emerald-300/60 bg-emerald-50 shadow-md transition-all duration-300 hover:-translate-y-1.5 hover:border-emerald-500 hover:shadow-xl dark:border-emerald-700/50 dark:bg-emerald-950/40"
+              className="group overflow-hidden rounded-xl border border-[#d5d9d9] bg-[#ffffff] shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-[#aeb7b7] hover:shadow-lg"
             >
-              <div className="from-primary/15 via-primary/5 to-background relative flex h-44 items-center justify-center overflow-hidden bg-gradient-to-br">
+              <div className="from-primary/15 via-primary/5 to-background relative flex h-52 items-center justify-center overflow-hidden bg-[#f3f4f4]">
                 <div className="bg-primary/10 absolute -right-8 -top-8 size-36 rounded-full blur-3xl transition-transform group-hover:scale-150" />
 
                 {member.avatarUrl ? (
@@ -69,7 +69,7 @@ export function CoreTeamSection() {
 
                   <Link
                     href={`/core-team/${member.slug}`}
-                    className="text-primary inline-flex items-center gap-1 text-sm font-semibold transition-all hover:gap-2"
+                    className="inline-flex items-center gap-2 rounded-full border border-[#b8d8c2] bg-[#dcefe2] px-5 py-2.5 text-sm font-semibold text-[#176b45] shadow-sm transition-all hover:bg-[#c8e5d1] hover:shadow-md"
                   >
                     Profile
                     <ArrowUpRight size={16} />
