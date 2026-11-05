@@ -1,0 +1,1 @@
+export { JoinJourneySection } from './JoinJourneySection';

@@ -49,17 +49,6 @@ export default function LoginPage() {
               className="w-full rounded-lg border border-gray-300 bg-white px-4 py-3 text-gray-900 outline-none transition focus:border-[#166534] focus:ring-2 focus:ring-green-100"
             />
           </div>
-
-          {/* Forgot Password */}
-          <div className="text-right">
-            <Link
-              href="/forgot-password"
-              className="text-sm font-medium text-[#166534] hover:text-[#14532d] hover:underline"
-            >
-              Forgot Password?
-            </Link>
-          </div>
-
           {/* Login Button */}
           <button
             type="submit"
