@@ -61,3 +61,31 @@ export const HERO_CODE_TONE_CLASSES = {
   string: 'text-emerald-200/80',
   plain: 'text-ink-foreground/80',
 } as const;
+
+export const HERO_TERMINAL_FILE = 'pundit.ts';
+
+export const HERO_TYPING_SECONDS_PER_CHARACTER = 0.018;
+
+export const HERO_CHIPS = [
+  { id: 'push', label: 'git push origin main', position: '-left-6 -top-5 sm:-left-10' },
+  { id: 'complexity', label: 'O(log n)', position: '-left-6 top-1/2 sm:-left-12' },
+  { id: 'build', label: 'pnpm build ✓', position: '-bottom-5 right-8 sm:right-12' },
+] as const;
+
+export const HERO_PHOTO_DATE_FORMAT: Intl.DateTimeFormatOptions = {
+  month: 'short',
+  year: 'numeric',
+};
+
+export const HERO_MARQUEE_WORDS = [
+  'Learn',
+  'Build',
+  'Compete',
+  'Create',
+  'Lead',
+  'Open source',
+  'DSA',
+  'Web development',
+  'Hackathons',
+  'Projects',
+] as const;

@@ -5,5 +5,6 @@ export interface SectionHeaderProps {
   title: ReactNode;
   description?: string;
   align?: 'start' | 'center';
+  tone?: 'default' | 'inverted';
   action?: ReactNode;
 }

@@ -2,9 +2,8 @@
 
 import { ArrowRight } from 'lucide-react';
 import Link from 'next/link';
-import { useState } from 'react';
 
-import { ContentColumn } from '@/components';
+import { ContentColumn, Marquee } from '@/components';
 
 import {
   LATEST_NEWS_SECTION_LABEL,
@@ -13,10 +12,11 @@ import {
 import type { LatestNewsViewProps } from './LatestNewsSection.interface';
 
 export function LatestNewsView({ items }: LatestNewsViewProps) {
-  const [isPaused, setIsPaused] = useState(false);
-
   return (
-    <section aria-label={LATEST_NEWS_SECTION_LABEL} className="border-border bg-card border-y">
+    <section
+      aria-label={LATEST_NEWS_SECTION_LABEL}
+      className="border-border bg-card/80 relative border-y backdrop-blur"
+    >
       <ContentColumn className="flex flex-col gap-4 py-5 sm:flex-row sm:items-center sm:gap-8">
         <p className="text-primary flex shrink-0 items-center gap-2 font-mono text-xs font-medium uppercase tracking-[0.2em]">
           <span className="relative flex size-2">
@@ -26,24 +26,19 @@ export function LatestNewsView({ items }: LatestNewsViewProps) {
           {LATEST_NEWS_SECTION_LABEL}
         </p>
 
-        <ul
-          className="flex flex-col gap-1.5 sm:flex-1"
-          onMouseEnter={() => setIsPaused(true)}
-          onMouseLeave={() => setIsPaused(false)}
-        >
+        <Marquee className="min-w-0 flex-1">
           {items.map((item) => (
-            <li key={item.id} className="flex items-baseline gap-3 text-sm">
-              <span className="text-muted-foreground shrink-0 font-mono text-xs tabular-nums">
+            <p key={item.id} className="flex shrink-0 items-center gap-3 pr-10 text-sm">
+              <span className="text-muted-foreground font-mono text-xs tabular-nums">
                 {item.publishedLabel}
               </span>
-              <span
-                className={`truncate transition-colors ${isPaused ? 'text-foreground' : 'text-muted-foreground'}`}
-              >
-                {item.headline}
+              <span className="text-foreground">{item.headline}</span>
+              <span aria-hidden="true" className="text-gold pl-7">
+                ✦
               </span>
-            </li>
+            </p>
           ))}
-        </ul>
+        </Marquee>
 
         <Link
           href="/news"

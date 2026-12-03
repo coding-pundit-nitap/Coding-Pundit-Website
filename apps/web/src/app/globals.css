@@ -4,6 +4,20 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-space-grotesk), var(--font-geist-sans), ui-sans-serif, sans-serif;
+}
+
+@keyframes intro-fallback {
+  to {
+    visibility: visible;
+  }
+}
+
+@keyframes preloader-fallback {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
 }
 
 @layer base {
@@ -16,8 +30,28 @@
     @apply bg-background text-foreground font-sans antialiased;
   }
 
+  h1,
+  h2,
+  h3 {
+    @apply font-display;
+  }
+
   ::selection {
     @apply bg-primary/15 text-foreground;
+  }
+
+  [data-preloader] {
+    display: none;
+  }
+
+  html[data-intro='pending'] [data-preloader] {
+    display: flex;
+    animation: preloader-fallback 0.6s 8s forwards;
+  }
+
+  html[data-intro] [data-hero-intro] {
+    visibility: hidden;
+    animation: intro-fallback 0s 8s forwards;
   }
 
   @media (prefers-reduced-motion: reduce) {

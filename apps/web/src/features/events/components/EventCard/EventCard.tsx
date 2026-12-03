@@ -1,33 +1,62 @@
-import { ArrowUpRight, CalendarDays, MapPin } from 'lucide-react';
+import { ArrowUpRight, Clock, MapPin } from 'lucide-react';
 
-import { Badge, Card } from '@pundit/ui';
+import { Badge, Card, cn } from '@pundit/ui';
 
+import { EVENT_CATEGORIES } from '../../constants/event.constants';
 import { formatEventDate } from '../../lib/format-event-date';
+import { getEventDateParts } from '../../lib/get-event-date-parts';
 
 import type { EventCardProps } from './EventCard.interface';
 
 export function EventCard({ event, isUpcoming }: EventCardProps) {
-  return (
-    <Card className="hover:border-primary/30 hover:shadow-primary/10 group relative h-full overflow-hidden p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-2xl">
-      <div className="from-primary/0 via-primary/60 to-primary/0 absolute inset-x-0 top-0 h-px bg-gradient-to-r opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+  const { day, month } = getEventDateParts(event.startsAt);
+  const category = EVENT_CATEGORIES.find((item) => item.value === event.category);
 
-      <div className="flex items-center justify-between">
-        <Badge variant={isUpcoming ? 'primary' : 'outline'}>
-          {isUpcoming ? 'Upcoming' : 'Completed'}
-        </Badge>
-        <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-5 transition-all duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
+  return (
+    <Card className="hover:border-primary/30 group relative h-full overflow-hidden transition-[border-color,box-shadow] duration-500 hover:shadow-[var(--shadow-glow)]">
+      <div className="from-primary/0 via-primary to-primary/0 absolute inset-x-0 top-0 h-px scale-x-0 bg-gradient-to-r transition-transform duration-700 group-hover:scale-x-100" />
+
+      <div className="flex items-start gap-5 p-6">
+        <div
+          className={cn(
+            'flex w-16 shrink-0 flex-col items-center rounded-2xl py-2.5 transition-colors duration-500',
+            isUpcoming
+              ? 'bg-primary text-primary-foreground'
+              : 'bg-muted text-foreground group-hover:bg-secondary',
+          )}
+        >
+          <span className="font-mono text-[0.65rem] uppercase tracking-[0.2em] opacity-80">
+            {month}
+          </span>
+          <span className="font-display text-3xl font-semibold tabular-nums leading-none">
+            {day}
+          </span>
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <Badge variant={isUpcoming ? 'primary' : 'outline'}>
+              {isUpcoming ? 'Upcoming' : 'Completed'}
+            </Badge>
+            {category && <Badge variant="secondary">{category.label}</Badge>}
+          </div>
+          <h3 className="text-foreground mt-3 text-lg font-semibold leading-snug tracking-tight">
+            {event.title}
+          </h3>
+        </div>
+
+        <ArrowUpRight className="text-muted-foreground group-hover:text-primary size-5 shrink-0 transition-transform duration-500 group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </div>
 
-      <h3 className="text-foreground mt-6 text-xl font-semibold tracking-tight">{event.title}</h3>
-      <p className="text-muted-foreground mt-3 flex-1 text-sm leading-6">{event.summary}</p>
+      <p className="text-muted-foreground flex-1 px-6 text-sm leading-6">{event.summary}</p>
 
-      <div className="border-border text-muted-foreground mt-6 flex flex-col gap-2 border-t pt-5 text-sm">
+      <div className="border-border text-muted-foreground mt-6 flex flex-col gap-2 border-t px-6 py-4 text-sm">
         <span className="flex items-center gap-2">
-          <CalendarDays className="text-primary size-4" />
+          <Clock className="text-primary size-4 shrink-0" />
           <time dateTime={event.startsAt}>{formatEventDate(event.startsAt)}</time>
         </span>
         <span className="flex items-center gap-2">
-          <MapPin className="text-primary size-4" />
+          <MapPin className="text-primary size-4 shrink-0" />
           {event.location}
         </span>
       </div>
