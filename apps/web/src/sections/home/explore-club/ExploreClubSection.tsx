@@ -1,32 +1,38 @@
-import { exploreClubItems } from './ExploreClubSection.constants';
-import { ExploreClubCard } from './ExploreClubCard';
+import { Card } from '@pundit/ui';
+
+import { ContentColumn, SectionHeader } from '@/components';
+
+import {
+  EXPLORE_CLUB_DESCRIPTION,
+  EXPLORE_CLUB_EYEBROW,
+  EXPLORE_CLUB_ITEMS,
+  EXPLORE_CLUB_TITLE,
+} from './ExploreClubSection.constants';
 
 export function ExploreClubSection() {
   return (
-    <section id="explore-club" className="px-6 py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-primary text-sm font-semibold uppercase tracking-widest">
-            Explore the club
-          </p>
-          <h2 className="text-foreground mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-            Everything you need to grow
-          </h2>
-          <p className="text-muted-foreground mt-4 leading-7">
-            Discover opportunities to learn, collaborate, compete and create with our community.
-          </p>
-        </div>
-        <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-          {exploreClubItems.map((item) => (
-            <ExploreClubCard
-              key={item.id}
-              title={item.title}
-              description={item.description}
-              icon={item.icon}
-            />
+    <section id="explore-club" className="py-24 sm:py-28">
+      <ContentColumn>
+        <SectionHeader
+          eyebrow={EXPLORE_CLUB_EYEBROW}
+          title={EXPLORE_CLUB_TITLE}
+          description={EXPLORE_CLUB_DESCRIPTION}
+        />
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          {EXPLORE_CLUB_ITEMS.map(({ title, description, icon: Icon }) => (
+            <Card
+              key={title}
+              className="reveal hover:border-primary/30 hover:shadow-primary/10 group p-6 transition-all duration-500 hover:-translate-y-1 hover:shadow-xl"
+            >
+              <div className="bg-secondary text-primary group-hover:bg-primary group-hover:text-primary-foreground flex size-11 items-center justify-center rounded-xl transition-colors duration-500">
+                <Icon className="size-5" />
+              </div>
+              <h3 className="text-foreground mt-6 font-semibold tracking-tight">{title}</h3>
+              <p className="text-muted-foreground mt-2 text-sm leading-6">{description}</p>
+            </Card>
           ))}
         </div>
-      </div>
+      </ContentColumn>
     </section>
   );
 }

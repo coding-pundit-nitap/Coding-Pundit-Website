@@ -1,14 +1,34 @@
-import type { NavItem } from '../types/navigation.types';
+import type { NavGroup, NavItem } from '../types/navigation.types';
 
 export const primaryNav: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'About', href: '/about' },
-  { label: 'Core Team', href: '/about#core-team' },
   { label: 'Events', href: '/events' },
   { label: 'News', href: '/news' },
-  { label: 'Events', href: '/events' },
-  { label: 'Login', href: '/login' },
-  { label: 'Sign Up', href: '/signup' },
+  { label: 'Community', href: '/community' },
 ];
 
-export const footerNav: NavItem[] = [];
+export const accountNav = {
+  login: { label: 'Log in', href: '/login' },
+  signup: { label: 'Join the club', href: '/signup' },
+} satisfies Record<string, NavItem>;
+
+export const footerNav: NavGroup[] = [
+  {
+    title: 'Explore',
+    items: [
+      { label: 'About', href: '/about' },
+      { label: 'Core team', href: '/about#core-team' },
+      { label: 'Events', href: '/events' },
+      { label: 'News', href: '/news' },
+    ],
+  },
+  {
+    title: 'Community',
+    items: [
+      { label: 'Discussions', href: '/community' },
+      { label: 'Join the club', href: '/signup' },
+      { label: 'Log in', href: '/login' },
+    ],
+  },
+];

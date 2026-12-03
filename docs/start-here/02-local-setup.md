@@ -95,8 +95,8 @@ Run these from the repository root:
 | `pnpm db:migrate`               | Create and apply a migration                       |
 | `pnpm db:studio`                | Browse the database in a GUI                       |
 
-**Run `pnpm lint && pnpm typecheck && pnpm test` before you push.** It is the
-same thing CI runs. Catching it locally takes two minutes; catching it in CI
+**Run `pnpm format:check && pnpm lint && pnpm typecheck && pnpm test` before you push.** CI runs
+the same checks, then a production build. Catching it locally takes two minutes; catching it in CI
 costs a round trip and a notification to everyone watching the PR.
 
 ## Environment files

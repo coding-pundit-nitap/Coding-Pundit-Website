@@ -1,43 +1,47 @@
-import Link from 'next/link';
 import { ArrowRight, History } from 'lucide-react';
-import { getPastEvents } from '../../../features/events/api/events.api';
-import { PastEventCard } from './components/PastEventCard';
+import Link from 'next/link';
+
+import { buttonVariants, EmptyState } from '@pundit/ui';
+
+import { ContentColumn, SectionHeader } from '@/components';
+import { EventCard, getPastEvents } from '@/features/events';
+
+import {
+  PAST_EVENTS_SECTION_EMPTY_TITLE,
+  PAST_EVENTS_SECTION_EYEBROW,
+  PAST_EVENTS_SECTION_HEADING,
+  PAST_EVENTS_SECTION_LIMIT,
+  PAST_EVENTS_SECTION_LINK_TEXT,
+} from './PastEventsSection.constants';
 
 export async function PastEventsSection() {
-  const events = await getPastEvents(3);
+  const events = await getPastEvents(PAST_EVENTS_SECTION_LIMIT);
 
   return (
-    <section className="border-border bg-muted/20 border-y px-6 py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl">
-        <div className="mb-9 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <p className="text-primary text-sm font-semibold uppercase tracking-widest">
-              Memories and milestones
-            </p>
-            <h2 className="text-foreground mt-3 text-3xl font-bold tracking-tight sm:text-4xl">
-              Past Events
-            </h2>
-          </div>
-          <Link
-            href="/events"
-            className="text-primary inline-flex items-center gap-2 text-sm font-semibold hover:underline"
-          >
-            View all <ArrowRight size={17} />
-          </Link>
-        </div>
+    <section className="border-border bg-muted/60 border-y py-24 sm:py-28">
+      <ContentColumn>
+        <SectionHeader
+          eyebrow={PAST_EVENTS_SECTION_EYEBROW}
+          title={PAST_EVENTS_SECTION_HEADING}
+          action={
+            <Link href="/events" className={buttonVariants({ variant: 'outline', size: 'sm' })}>
+              {PAST_EVENTS_SECTION_LINK_TEXT}
+              <ArrowRight />
+            </Link>
+          }
+        />
         {events.length === 0 ? (
-          <div className="border-border bg-card rounded-2xl border border-dashed px-6 py-12 text-center">
-            <History className="text-primary mx-auto mb-4" size={30} />
-            <p className="text-muted-foreground">No past events available.</p>
-          </div>
+          <EmptyState icon={<History />} title={PAST_EVENTS_SECTION_EMPTY_TITLE} />
         ) : (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {events.map((event) => (
-              <PastEventCard key={event.id} event={event} />
+              <div key={event.id} className="reveal">
+                <EventCard event={event} isUpcoming={false} />
+              </div>
             ))}
           </div>
         )}
-      </div>
+      </ContentColumn>
     </section>
   );
 }

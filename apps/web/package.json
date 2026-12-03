@@ -8,19 +8,17 @@
     "build": "next build",
     "start": "next start --port 3000",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "clean": "rm -rf .next .turbo node_modules"
   },
   "dependencies": {
-    "@base-ui/react": "^1.9.0",
     "@pundit/contracts": "workspace:*",
     "@pundit/ui": "workspace:*",
-    "class-variance-authority": "^0.7.1",
-    "cn": "^0.4.0",
     "lucide-react": "^1.68.0",
     "next": "^16.3.6",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "zod": "^4.6.5"
   },
   "devDependencies": {
     "@pundit/eslint-config": "workspace:*",

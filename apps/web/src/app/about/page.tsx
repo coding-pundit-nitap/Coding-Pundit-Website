@@ -1,23 +1,26 @@
-import { AboutHeroSection } from '@/sections/about/AboutHeroSection';
-import { MissionVisionSection } from '@/sections/about/MissionVisionSection';
-import { ClubStorySection } from '@/sections/about/ClubStorySection';
-import { ClubJourneySection } from '@/sections/about/ClubJourneySection';
-import { ClubAchievementsSection } from '@/sections/about/ClubAchievementsSection';
-import { CoreTeamSection } from '@/sections/about/CoreTeamSection';
-import { TestimonialsSection } from '@/sections/about/TestimonialsSection';
-import { JoinJourneySection } from '@/sections/about/JoinJourneySection';
+import type { Metadata } from 'next';
+
+import { CoreTeamSection } from '@/sections/about/core-team';
+import { AboutHeroSection } from '@/sections/about/hero';
+import { JoinSection } from '@/sections/about/join';
+import { ClubJourneySection } from '@/sections/about/journey';
+import { MissionVisionSection } from '@/sections/about/mission-vision';
+import { ClubStorySection } from '@/sections/about/story';
+
+export const metadata: Metadata = {
+  title: 'About',
+  description: 'The story, mission and people behind Coding Pundit, NIT Arunachal Pradesh.',
+};
 
 export default function AboutPage() {
   return (
-    <main>
+    <>
       <AboutHeroSection />
       <MissionVisionSection />
       <ClubStorySection />
       <ClubJourneySection />
-      <ClubAchievementsSection />
       <CoreTeamSection />
-      <TestimonialsSection />
-      <JoinJourneySection />
-    </main>
+      <JoinSection />
+    </>
   );
 }

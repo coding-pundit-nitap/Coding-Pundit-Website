@@ -2,12 +2,14 @@
 
 Cross-cutting plumbing for this app: the API client and environment parsing.
 
+`apiFetch(path, schema)` takes the response schema from `@pundit/contracts` and
+validates the body against it, so the app never trusts the API's JSON on faith.
+
 ```
 lib/
   api/
-    api-client.ts              the fetch wrapper
+    api-client.ts              the fetch wrapper; validates every response
     api-client.constants.ts    version prefix, fallback messages
-    api-client.interface.ts    envelope shapes
     api-request.error.ts       the error it throws
     index.ts
   env/

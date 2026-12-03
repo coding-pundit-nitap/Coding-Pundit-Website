@@ -1,7 +1,12 @@
 import { DEFAULT_UPCOMING_EVENTS_LIMIT } from '../constants/event.constants';
 import { placeholderEvents } from '../data/events.data';
 import type { Event } from '../interfaces/event.interface';
-import { byStartDateAscending, isPastEvent, isUpcomingEvent } from '../lib/is-upcoming-event';
+import {
+  byStartDateAscending,
+  byStartDateDescending,
+  isPastEvent,
+  isUpcomingEvent,
+} from '../lib/is-upcoming-event';
 
 export async function getUpcomingEvents(
   limit: number = DEFAULT_UPCOMING_EVENTS_LIMIT,
@@ -13,11 +18,14 @@ export async function getUpcomingEvents(
 }
 
 export async function getPastEvents(limit?: number): Promise<Event[]> {
-  const events = placeholderEvents
+  return placeholderEvents
     .filter((event) => isPastEvent(event))
-    .sort((a, b) => b.startsAt.localeCompare(a.startsAt));
+    .sort(byStartDateDescending)
+    .slice(0, limit);
+}
 
-  return limit ? events.slice(0, limit) : events;
+export async function getAllEvents(): Promise<Event[]> {
+  return [...placeholderEvents].sort(byStartDateDescending);
 }
 
 export async function getEventBySlug(slug: string): Promise<Event | null> {

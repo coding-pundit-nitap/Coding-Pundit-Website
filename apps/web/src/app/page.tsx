@@ -1,21 +1,27 @@
-import { PastEventsSection } from '../sections/home/past-events/PastEventsSection';
-import { UpcomingEventsSection } from '../sections/home/upcoming-events/UpcomingEventsSection';
-import { EventsGallerySection } from '../sections/home/events-gallery/EventsGallerySection';
-import { HeroSection } from '../sections/home/hero/HeroSection';
+import { Suspense } from 'react';
+
+import { ClubHighlightsSection } from '@/sections/home/club-highlights';
+import { EventsGallerySection } from '@/sections/home/events-gallery';
 import { ExploreClubSection } from '@/sections/home/explore-club';
-import { ClubHighlightsSection } from '../sections/home/ClubHighlightsSection';
+import { HeroSection } from '@/sections/home/hero';
+import { LatestNewsSection, LatestNewsSkeleton } from '@/sections/home/latest-news';
+import { PastEventsSection } from '@/sections/home/past-events';
+import { UpcomingEventsSection } from '@/sections/home/upcoming-events';
+
+export const revalidate = 3600;
 
 export default function HomePage() {
   return (
-    <main>
+    <>
       <HeroSection />
+      <Suspense fallback={<LatestNewsSkeleton />}>
+        <LatestNewsSection />
+      </Suspense>
       <ExploreClubSection />
-      <ClubHighlightsSection />
-      {/*  <FilterBarSection />*/}
-
       <UpcomingEventsSection />
-      <PastEventsSection />
+      <ClubHighlightsSection />
       <EventsGallerySection />
-    </main>
+      <PastEventsSection />
+    </>
   );
 }

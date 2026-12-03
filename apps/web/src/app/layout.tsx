@@ -1,18 +1,28 @@
 import type { Metadata } from 'next';
+import { Geist, Geist_Mono } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-import ConditionalLayout from '../components/layout/ConditionalLayout';
-import { siteConfig } from '@/config/site.config';
+import { SiteFooter, SiteHeader } from '@/components';
+import { siteConfig } from '@/config';
+import { env } from '@/lib/env';
 
 import './globals.css';
 
+const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
+const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
+
 export const metadata: Metadata = {
-  metadataBase: new URL(siteConfig.url),
+  metadataBase: new URL(env.siteUrl),
   title: {
-    default: siteConfig.name,
+    default: `${siteConfig.name} · NIT Arunachal Pradesh`,
     template: `%s · ${siteConfig.name}`,
   },
   description: siteConfig.description,
+  openGraph: {
+    siteName: siteConfig.name,
+    description: siteConfig.description,
+    type: 'website',
+  },
 };
 
 interface RootLayoutProps {
@@ -21,9 +31,11 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en">
-      <body className="flex min-h-screen flex-col antialiased">
-        <ConditionalLayout>{children}</ConditionalLayout>
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable}`}>
+      <body className="flex min-h-screen flex-col">
+        <SiteHeader />
+        <main className="flex-1">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -6,12 +6,14 @@ Components used across this app that are **not** tied to any one domain and
 ```
 components/
   layout/
-    SiteHeader/
-      SiteHeader.tsx
-      index.ts
+    ContentColumn/      the centred, padded column every band sits in
+    PageHeader/         the top band of an inner page
     SiteFooter/
-      SiteFooter.tsx
-      index.ts
+    SiteHeader/         'use client' — mobile menu and active link
+    SiteLogo/
+    index.ts
+  section/
+    SectionHeader/      eyebrow, title, description for a band
     index.ts
   index.ts
 ```

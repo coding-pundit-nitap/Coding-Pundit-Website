@@ -11,10 +11,7 @@ import { API_VERSION_PREFIX } from '@/lib/http';
 import { registerErrorHandler } from '@/plugins';
 import { v1Routes } from '@/routes';
 
-const RATE_LIMIT_MAX = 100;
-const RATE_LIMIT_WINDOW = '1 minute';
-
-const REDACTED_LOG_PATHS = ['req.headers.authorization', 'req.headers.cookie', 'req.body.password'];
+import { RATE_LIMIT_MAX, RATE_LIMIT_WINDOW, REDACTED_LOG_PATHS } from './app.constants';
 
 export async function buildApp(): Promise<FastifyInstance> {
   const app = Fastify({
