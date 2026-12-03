@@ -18,13 +18,13 @@
     "clean": "rm -rf .turbo node_modules"
   },
   "dependencies": {
-    "zod": "^4.6.5"
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "@pundit/eslint-config": "workspace:*",
     "@pundit/typescript-config": "workspace:*",
     "eslint": "^9.39.5",
     "typescript": "^5.9.3",
-    "vitest": "^5.0.1"
+    "vitest": "^5.0.5"
   }
 }
