@@ -88,3 +88,11 @@ component is a design token nobody has named yet.
 animation, no JavaScript). Prefix entrance animations with `motion-safe:`;
 `reveal` already switches itself off for visitors who prefer reduced motion and
 in browsers without scroll-driven animation support.
+
+It also defines `animate-shimmer` (paired with the `text-shimmer` gradient text
+utility), `bg-grid` (a hairline grid backdrop), `grain` (a film-grain overlay for
+an absolutely positioned layer) and a `--shadow-glow` token.
+
+Scroll-linked and pointer-driven motion (staggered reveals, split headings,
+parallax, magnetic buttons) lives in the web app on GSAP, not here: see
+`apps/web/src/components/motion/` and `apps/web/src/lib/gsap/`.

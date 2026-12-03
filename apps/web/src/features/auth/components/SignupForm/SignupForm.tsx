@@ -2,10 +2,14 @@
 
 import { type FormEvent, useState } from 'react';
 
-import { registerSchema } from '@pundit/contracts/auth';
+import { registerSchema, ROLL_NUMBER_EXAMPLE, studentDetailsSchema } from '@pundit/contracts/auth';
 import { Button, Input, Select } from '@pundit/ui';
 
-import { PASSWORD_MISMATCH_MESSAGE, YEAR_OPTIONS } from '../../constants/auth-form.constants';
+import {
+  BRANCH_OPTIONS,
+  PASSWORD_MISMATCH_MESSAGE,
+  YEAR_OPTIONS,
+} from '../../constants/auth-form.constants';
 import { toFieldErrors } from '../../lib/to-field-errors';
 import type { FieldErrors } from '../../types/field-errors.types';
 import { AuthNotice } from '../AuthNotice';
@@ -21,8 +25,12 @@ export function SignupForm() {
     if (!form.reportValidity()) return;
 
     const values = Object.fromEntries(new FormData(form));
-    const result = registerSchema.safeParse(values);
-    const nextErrors: FieldErrors = result.success ? {} : toFieldErrors(result.error.issues);
+    const account = registerSchema.safeParse(values);
+    const details = studentDetailsSchema.safeParse(values);
+    const nextErrors: FieldErrors = toFieldErrors([
+      ...(account.error?.issues ?? []),
+      ...(details.error?.issues ?? []),
+    ]);
 
     if (values.password !== values.confirmPassword) {
       nextErrors.confirmPassword = PASSWORD_MISMATCH_MESSAGE;
@@ -47,10 +55,17 @@ export function SignupForm() {
       </FormField>
 
       <div className="grid gap-5 sm:grid-cols-2">
-        <FormField id="rollNumber" label="Roll number">
-          <Input {...fieldProps('rollNumber')} placeholder="e.g. CSE/24/001" />
+        <FormField id="rollNumber" label="Roll number" error={errors.rollNumber}>
+          <Input
+            {...fieldProps('rollNumber')}
+            autoCapitalize="characters"
+            autoComplete="off"
+            maxLength={ROLL_NUMBER_EXAMPLE.length}
+            placeholder={`e.g. ${ROLL_NUMBER_EXAMPLE}`}
+            className="uppercase placeholder:normal-case"
+          />
         </FormField>
-        <FormField id="year" label="Year">
+        <FormField id="year" label="Year" error={errors.year}>
           <Select {...fieldProps('year')} defaultValue="">
             <option value="" disabled>
               Select year
@@ -64,8 +79,17 @@ export function SignupForm() {
         </FormField>
       </div>
 
-      <FormField id="branch" label="Branch">
-        <Input {...fieldProps('branch')} placeholder="e.g. Computer Science" />
+      <FormField id="branch" label="Branch" error={errors.branch}>
+        <Select {...fieldProps('branch')} defaultValue="">
+          <option value="" disabled>
+            Select branch
+          </option>
+          {BRANCH_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </Select>
       </FormField>
 
       <FormField id="email" label="Institute email" error={errors.email}>

@@ -1,5 +1,6 @@
 import { Suspense } from 'react';
 
+import { Preloader } from '@/components';
 import { ClubHighlightsSection } from '@/sections/home/club-highlights';
 import { EventsGallerySection } from '@/sections/home/events-gallery';
 import { ExploreClubSection } from '@/sections/home/explore-club';
@@ -13,6 +14,7 @@ export const revalidate = 3600;
 export default function HomePage() {
   return (
     <>
+      <Preloader />
       <HeroSection />
       <Suspense fallback={<LatestNewsSkeleton />}>
         <LatestNewsSection />

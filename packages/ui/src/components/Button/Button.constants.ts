@@ -6,7 +6,7 @@ export const buttonVariants = cva(
     variants: {
       variant: {
         primary:
-          'bg-primary text-primary-foreground shadow-lg shadow-primary/20 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25',
+          'relative isolate overflow-hidden bg-primary text-primary-foreground shadow-lg shadow-primary/20 before:absolute before:inset-0 before:-z-10 before:-translate-x-full before:bg-gradient-to-r before:from-transparent before:via-white/25 before:to-transparent before:transition-transform before:duration-700 hover:-translate-y-0.5 hover:shadow-xl hover:shadow-primary/25 hover:before:translate-x-full',
         secondary: 'bg-secondary text-secondary-foreground hover:bg-accent',
         outline:
           'border border-border bg-card text-foreground hover:border-primary/40 hover:bg-muted',

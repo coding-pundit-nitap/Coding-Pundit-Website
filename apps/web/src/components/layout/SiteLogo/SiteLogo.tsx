@@ -1,18 +1,34 @@
 import Link from 'next/link';
 
+import { cn } from '@pundit/ui';
+
 import { siteConfig } from '@/config';
+
+import { LogoMark } from '../LogoMark';
+
 import type { SiteLogoProps } from './SiteLogo.interface';
 
 export function SiteLogo({ tone = 'dark' }: SiteLogoProps) {
+  const isLight = tone === 'light';
+
   return (
     <Link href="/" className="group flex items-center gap-2.5" aria-label={siteConfig.name}>
-      <span className="bg-primary text-primary-foreground shadow-primary/30 flex size-9 items-center justify-center rounded-xl font-mono text-sm font-semibold shadow-lg transition-transform duration-500 group-hover:rotate-[-8deg]">
-        {'</>'}
-      </span>
-      <span
-        className={`text-[0.95rem] font-semibold tracking-tight ${tone === 'light' ? 'text-ink-foreground' : 'text-foreground'}`}
-      >
-        {siteConfig.shortName}
+      <LogoMark
+        tone={tone}
+        className="h-8 w-auto transition-transform duration-500 group-hover:-translate-y-0.5"
+      />
+      <span className="flex flex-col leading-none">
+        <span
+          className={cn(
+            'font-display text-[0.95rem] font-semibold uppercase tracking-[0.06em]',
+            isLight ? 'text-ink-foreground' : 'text-brand-ink',
+          )}
+        >
+          {siteConfig.shortName}
+        </span>
+        <span className="text-brand mt-1 font-mono text-[0.6rem] uppercase tracking-[0.3em]">
+          {siteConfig.motto}
+        </span>
       </span>
     </Link>
   );
