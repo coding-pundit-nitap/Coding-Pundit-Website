@@ -1,3 +1,5 @@
+import type { BranchCode, StudyYear } from '@pundit/contracts/auth';
+
 export const ACCOUNTS_NOT_OPEN_MESSAGE =
   'Member accounts are not open yet. We will announce on this site as soon as registration opens.';
 
@@ -8,4 +10,13 @@ export const YEAR_OPTIONS = [
   { value: '2', label: '2nd year' },
   { value: '3', label: '3rd year' },
   { value: '4', label: '4th year' },
-] as const;
+] as const satisfies readonly { value: StudyYear; label: string }[];
+
+export const BRANCH_OPTIONS = [
+  { value: 'CS', label: 'Computer Science and Engineering (CSE)' },
+  { value: 'EC', label: 'Electronics and Communication Engineering (ECE)' },
+  { value: 'EE', label: 'Electrical Engineering (EE)' },
+  { value: 'ME', label: 'Mechanical Engineering (ME)' },
+  { value: 'CE', label: 'Civil Engineering (CE)' },
+  { value: 'BT', label: 'Biotechnology (BT)' },
+] as const satisfies readonly { value: BranchCode; label: string }[];
