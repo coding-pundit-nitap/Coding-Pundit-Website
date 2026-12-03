@@ -12,8 +12,12 @@
     "clean": "rm -rf .next .turbo node_modules"
   },
   "dependencies": {
+    "@base-ui/react": "^1.9.0",
     "@pundit/contracts": "workspace:*",
     "@pundit/ui": "workspace:*",
+    "class-variance-authority": "^0.7.1",
+    "cn": "^0.4.0",
+    "lucide-react": "^1.68.0",
     "next": "^16.3.6",
     "react": "^19.3.0",
     "react-dom": "^19.3.0"

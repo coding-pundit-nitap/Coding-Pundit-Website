@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 
-import { SiteFooter, SiteHeader } from '@/components/layout';
+import ConditionalLayout from '../components/layout/ConditionalLayout';
 import { siteConfig } from '@/config/site.config';
 
 import './globals.css';
@@ -23,9 +23,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
   return (
     <html lang="en">
       <body className="flex min-h-screen flex-col antialiased">
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <ConditionalLayout>{children}</ConditionalLayout>
       </body>
     </html>
   );
