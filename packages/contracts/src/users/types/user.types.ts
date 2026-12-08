@@ -20,3 +20,15 @@ export interface PublicMember {
   avatarUrl: string | null;
   title: string | null;
 }
+
+export interface ManagedUser {
+  id: string;
+  email: string;
+  fullName: string;
+  avatarUrl: string | null;
+  status: AccountStatus;
+  isSuperAdmin: boolean;
+  roles: Role[];
+  createdAt: string;
+  updatedAt: string;
+}

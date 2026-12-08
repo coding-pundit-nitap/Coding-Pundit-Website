@@ -1,7 +1,15 @@
 import type { FastifyInstance } from 'fastify';
 
+import { authController } from '@/modules/auth';
+import { auditController } from '@/modules/audit';
 import { healthController } from '@/modules/health';
+import { roleController } from '@/modules/roles';
+import { userController } from '@/modules/users';
 
 export async function v1Routes(app: FastifyInstance): Promise<void> {
   await app.register(healthController);
+  await app.register(authController);
+  await app.register(roleController);
+  await app.register(userController);
+  await app.register(auditController);
 }
