@@ -61,11 +61,21 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
+      - name: Create test database
+        run: PGPASSWORD=pundit psql -h localhost -U pundit -d coding_pundit -c "CREATE DATABASE coding_pundit_test;"
+
       - name: Apply database migrations
         run: pnpm --filter @pundit/db migrate:deploy
 
+      - name: Apply test database migrations
+        run: pnpm --filter @pundit/db migrate:deploy
+        env:
+          DATABASE_URL: postgresql://pundit:pundit@localhost:5432/coding_pundit_test?schema=public
+
       - name: Test
         run: pnpm test
+        env:
+          DATABASE_URL: postgresql://pundit:pundit@localhost:5432/coding_pundit_test?schema=public
 
       - name: Build
         run: pnpm build
