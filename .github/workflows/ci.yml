@@ -16,6 +16,24 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: pundit
+          POSTGRES_PASSWORD: pundit
+          POSTGRES_DB: coding_pundit
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U pundit -d coding_pundit"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    env:
+      DATABASE_URL: postgresql://pundit:pundit@localhost:5432/coding_pundit?schema=public
+
     steps:
       - uses: actions/checkout@v4
 
@@ -42,6 +60,9 @@ jobs:
 
       - name: Typecheck
         run: pnpm typecheck
+
+      - name: Apply database migrations
+        run: pnpm --filter @pundit/db migrate:deploy
 
       - name: Test
         run: pnpm test
