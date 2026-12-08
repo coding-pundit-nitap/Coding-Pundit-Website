@@ -86,3 +86,9 @@ export async function countActiveSuperAdmins(db: UserDbClient = prisma) {
     },
   });
 }
+
+export async function withUserTransaction<T>(
+  callback: (tx: Parameters<Parameters<PrismaClient['$transaction']>[0]>[0]) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction((tx) => callback(tx));
+}

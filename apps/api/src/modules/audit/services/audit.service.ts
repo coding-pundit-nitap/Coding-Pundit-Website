@@ -1,7 +1,4 @@
-import { prisma } from '@pundit/db';
-import type { PrismaClient } from '@pundit/db';
-
-type AuditDbClient = PrismaClient | Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+import { createAuditLogRecord, findAuditLogs } from '../repositories/audit.repository';
 
 interface CreateAuditLogInput {
   actorId: string;
@@ -12,17 +9,11 @@ interface CreateAuditLogInput {
   ipAddress?: string;
 }
 
-export async function createAuditLog(input: CreateAuditLogInput, db: AuditDbClient = prisma) {
-  return db.auditLog.create({
-    data: {
-      actorId: input.actorId,
-      action: input.action,
-      targetType: input.targetType,
-      targetId: input.targetId,
-      metadata: input.metadata,
-      ipAddress: input.ipAddress,
-    },
-  });
+export async function createAuditLog(
+  input: CreateAuditLogInput,
+  db?: Parameters<typeof createAuditLogRecord>[1],
+) {
+  return createAuditLogRecord(input, db);
 }
 
 interface ListAuditLogsInput {
@@ -33,20 +24,7 @@ interface ListAuditLogsInput {
 }
 
 export async function listAuditLogs(input: ListAuditLogsInput) {
-  const where = {
-    ...(input.action ? { action: input.action } : {}),
-    ...(input.targetType ? { targetType: input.targetType } : {}),
-  };
-
-  const [logs, total] = await prisma.$transaction([
-    prisma.auditLog.findMany({
-      where,
-      skip: (input.page - 1) * input.limit,
-      take: input.limit,
-      orderBy: { createdAt: 'desc' },
-    }),
-    prisma.auditLog.count({ where }),
-  ]);
+  const { logs, total } = await findAuditLogs(input);
 
   return {
     data: logs,

@@ -1,5 +1,4 @@
 import type { AccountStatus, ManagedUser, Permission, UpdateUserInput } from '@pundit/contracts';
-import { prisma } from '@pundit/db';
 
 import { NotFoundError, ForbiddenError } from '@/lib/errors';
 import { createAuditLog } from '@/modules/audit/services/audit.service';
@@ -10,6 +9,7 @@ import {
   findUserById,
   updateUserById,
   updateUserStatusById,
+  withUserTransaction,
 } from '../repositories/user.repository';
 
 function toManagedUser(user: NonNullable<Awaited<ReturnType<typeof findUserById>>>): ManagedUser {
@@ -69,7 +69,7 @@ export async function updateUser(
 
   if (!existing) throw new NotFoundError('User');
 
-  return prisma.$transaction(async (tx) => {
+  return withUserTransaction(async (tx) => {
     const updated = await updateUserById(id, input, tx);
 
     await createAuditLog(
@@ -102,7 +102,7 @@ export async function updateUserStatus(
     throw new ForbiddenError('You cannot deactivate your own account');
   }
 
-  return prisma.$transaction(async (tx) => {
+  return withUserTransaction(async (tx) => {
     if (existing.isSuperAdmin && existing.status === 'ACTIVE' && status !== 'ACTIVE') {
       const activeSuperAdminCount = await countActiveSuperAdmins(tx);
 
