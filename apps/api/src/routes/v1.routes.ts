@@ -8,6 +8,7 @@ import { userController } from '@/modules/users';
 import { problemController } from '@/modules/problems';
 import { submissionController } from '@/modules/submissions';
 import { dashboardController } from '@/modules/dashboard';
+import { bookmarkController } from '@/modules/bookmarks';
 
 export async function v1Routes(app: FastifyInstance): Promise<void> {
   await app.register(healthController);
@@ -18,4 +19,5 @@ export async function v1Routes(app: FastifyInstance): Promise<void> {
   await app.register(problemController);
   await app.register(submissionController);
   await app.register(dashboardController);
+  await app.register(bookmarkController);
 }

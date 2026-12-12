@@ -26,9 +26,10 @@ model User {
   approvedBy   User?     @relation("UserApprovals", fields: [approvedById], references: [id], onDelete: SetNull)
   approvals    User[]    @relation("UserApprovals")
 
-  auditEntries     AuditLog[]   @relation("AuditActor")
-  authoredProblems Problem[]    @relation("ProblemAuthor")
+  auditEntries     AuditLog[]     @relation("AuditActor")
+  authoredProblems Problem[]      @relation("ProblemAuthor")
   submissions      Submission[]
+  bookmarks        UserBookmark[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -154,6 +155,7 @@ model Problem {
   testCases   ProblemTestCase[]
   submissions Submission[]
   tags        ProblemTag[]
+  bookmarks   UserBookmark[]
 
   publishedAt DateTime?
   createdAt   DateTime  @default(now())
@@ -296,4 +298,17 @@ model SubmissionTestResult {
   @@unique([submissionId, testCaseOrder])
   @@index([testCaseId])
   @@map("submission_test_results")
+}
+
+model UserBookmark {
+  userId    String   @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  problemId String   @db.Uuid
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userId, problemId])
+  @@index([problemId])
+  @@index([userId, createdAt])
+  @@map("user_bookmarks")
 }
