@@ -1,4 +1,5 @@
 import { prisma } from '@pundit/db';
+import type { SubmissionMode, SubmissionStatus } from '@pundit/db';
 
 export async function findProblemForSubmission(problemId: string) {
   return prisma.problem.findFirst({
@@ -89,5 +90,98 @@ export async function completeSubmissionRecord(
       },
       include: { results: true },
     });
+  });
+}
+
+export async function findUserSubmissions(
+  userId: string,
+  input: {
+    page: number;
+    limit: number;
+    problemId?: string;
+    status?: SubmissionStatus;
+    mode?: SubmissionMode;
+  },
+) {
+  const where = {
+    userId,
+    ...(input.problemId ? { problemId: input.problemId } : {}),
+    ...(input.status ? { status: input.status } : {}),
+    ...(input.mode ? { mode: input.mode } : {}),
+  };
+
+  const [submissions, total] = await prisma.$transaction([
+    prisma.submission.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      skip: (input.page - 1) * input.limit,
+      take: input.limit,
+      select: {
+        id: true,
+        problemId: true,
+        language: true,
+        mode: true,
+        status: true,
+        passedTestCases: true,
+        totalTestCases: true,
+        pointsEarned: true,
+        totalPoints: true,
+        executionTimeMs: true,
+        memoryUsedKB: true,
+        createdAt: true,
+        problem: {
+          select: {
+            title: true,
+            slug: true,
+            difficulty: true,
+          },
+        },
+      },
+    }),
+    prisma.submission.count({ where }),
+  ]);
+
+  return { submissions, total };
+}
+
+export async function findUserSubmissionById(id: string, userId: string) {
+  return prisma.submission.findFirst({
+    where: { id, userId },
+    select: {
+      id: true,
+      problemId: true,
+      language: true,
+      mode: true,
+      sourceCode: true,
+      status: true,
+      passedTestCases: true,
+      totalTestCases: true,
+      pointsEarned: true,
+      totalPoints: true,
+      executionTimeMs: true,
+      memoryUsedKB: true,
+      createdAt: true,
+      problem: {
+        select: {
+          title: true,
+          slug: true,
+          difficulty: true,
+        },
+      },
+      results: {
+        orderBy: { testCaseOrder: 'asc' },
+        select: {
+          testCaseOrder: true,
+          isHidden: true,
+          points: true,
+          status: true,
+          stdout: true,
+          stderr: true,
+          compileOutput: true,
+          executionTimeMs: true,
+          memoryUsedKB: true,
+        },
+      },
+    },
   });
 }
