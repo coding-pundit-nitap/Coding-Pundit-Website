@@ -16,10 +16,15 @@ export async function apiFetch<TData>(
   dataSchema: z.ZodType<TData>,
   init?: RequestInit,
 ): Promise<TData> {
-  const response = await fetch(`${env.apiBaseUrl}${API_VERSION_PREFIX}${path}`, {
+  const apiUrl =
+    typeof window === 'undefined'
+      ? `${env.apiBaseUrl}${API_VERSION_PREFIX}${path}`
+      : `${API_VERSION_PREFIX}${path}`;
+  const response = await fetch(apiUrl, {
     ...init,
     headers: { 'Content-Type': 'application/json', ...init?.headers },
     credentials: 'include',
+    cache: 'no-store',
   });
 
   if (!response.ok) {
