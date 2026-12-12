@@ -27,7 +27,11 @@ export class Judge0Client {
     };
   }
 
-  async createSubmission(sourceCode: string, stdin: string): Promise<string> {
+  async createSubmission(
+    sourceCode: string,
+    stdin: string,
+    limits?: { timeLimitMs?: number; memoryLimitKB?: number },
+  ): Promise<string> {
     const response = await fetch(
       `${this.config.baseUrl.replace(/\/+$/, '')}/submissions/?base64_encoded=false&wait=false`,
       {
@@ -37,8 +41,8 @@ export class Judge0Client {
           source_code: sourceCode,
           language_id: this.config.javaLanguageId,
           stdin,
-          cpu_time_limit: this.config.timeLimitSeconds,
-          memory_limit: this.config.memoryLimitKB,
+          cpu_time_limit: (limits?.timeLimitMs ?? this.config.timeLimitSeconds * 1000) / 1000,
+          memory_limit: limits?.memoryLimitKB ?? this.config.memoryLimitKB,
         }),
       },
     );

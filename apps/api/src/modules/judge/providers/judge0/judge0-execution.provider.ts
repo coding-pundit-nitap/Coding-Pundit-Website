@@ -1,4 +1,4 @@
-import type { ExecutionProvider, Judge0Config } from '../../interfaces';
+import type { ExecutionOptions, ExecutionProvider, Judge0Config } from '../../interfaces';
 import type { ExecutionRequest, ExecutionResult } from '@pundit/contracts/judge';
 
 import { Judge0PollingService } from '../../services/judge0-polling.service';
@@ -14,13 +14,16 @@ export class Judge0ExecutionProvider implements ExecutionProvider {
     this.polling = new Judge0PollingService(this.client, config);
   }
 
-  async execute(request: ExecutionRequest): Promise<ExecutionResult> {
+  async execute(request: ExecutionRequest, options?: ExecutionOptions): Promise<ExecutionResult> {
     if (request.mode !== 'run') {
       return this.failure('Only run mode is currently supported by Judge0.');
     }
 
     try {
-      const token = await this.client.createSubmission(request.sourceCode, request.stdin);
+      const token = await this.client.createSubmission(request.sourceCode, request.stdin, {
+        ...(options?.timeLimitMs !== undefined ? { timeLimitMs: options?.timeLimitMs } : {}),
+        ...(options?.memoryLimitKB !== undefined ? { memoryLimitKB: options?.memoryLimitKB } : {}),
+      });
 
       const result = await this.polling.waitForResult(token);
 

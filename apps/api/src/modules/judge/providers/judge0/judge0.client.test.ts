@@ -52,6 +52,27 @@ describe('Judge0Client', () => {
     });
   });
 
+  it('uses custom execution limits when provided', async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        new Response(JSON.stringify({ token: 'submission-456' }), { status: 201 }),
+      );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const client = new Judge0Client(config);
+    await client.createSubmission('public class Main {}', '', {
+      timeLimitMs: 5000,
+      memoryLimitKB: 256000,
+    });
+
+    const requestOptions = fetchMock.mock.calls[0]?.[1];
+    expect(JSON.parse(requestOptions.body as string)).toMatchObject({
+      cpu_time_limit: 5,
+      memory_limit: 256000,
+    });
+  });
+
   it('throws when submission creation fails', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(new Response(null, { status: 500 })));
 
