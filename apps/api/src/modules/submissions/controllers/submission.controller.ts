@@ -10,6 +10,7 @@ import { getAuthenticatedUser } from '@/lib/auth/authorization';
 import { ok, paginated } from '@/lib/http';
 
 import { getUserSubmission, listUserSubmissions } from '../services/submission-history.service';
+import { getUserSubmissionStats } from '../services/submission-stats.service';
 import { createAndExecuteSubmission } from '../services/submission.service';
 
 export async function submissionController(app: FastifyInstance): Promise<void> {
@@ -19,6 +20,12 @@ export async function submissionController(app: FastifyInstance): Promise<void> 
     const result = await listUserSubmissions(user.id, query);
 
     return paginated(result.data, result.pagination);
+  });
+
+  app.get('/submissions/stats', async (request) => {
+    const user = await getAuthenticatedUser(request);
+
+    return ok(await getUserSubmissionStats(user.id));
   });
 
   app.get('/submissions/:id', async (request) => {

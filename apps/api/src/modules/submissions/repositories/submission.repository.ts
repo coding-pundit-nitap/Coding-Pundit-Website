@@ -185,3 +185,50 @@ export async function findUserSubmissionById(id: string, userId: string) {
     },
   });
 }
+
+export async function findUserSubmissionStats(userId: string) {
+  const where = {
+    userId,
+    mode: 'SUBMIT' as const,
+  };
+
+  const [totalSubmissions, acceptedSubmissions, solvedProblems, languageStats] = await Promise.all([
+    prisma.submission.count({ where }),
+    prisma.submission.count({
+      where: {
+        ...where,
+        status: 'ACCEPTED',
+      },
+    }),
+    prisma.submission.findMany({
+      where: {
+        ...where,
+        status: 'ACCEPTED',
+      },
+      distinct: ['problemId'],
+      select: {
+        problemId: true,
+      },
+    }),
+    prisma.submission.groupBy({
+      by: ['language'],
+      where,
+      _count: {
+        _all: true,
+      },
+      orderBy: {
+        language: 'asc',
+      },
+    }),
+  ]);
+
+  return {
+    totalSubmissions,
+    acceptedSubmissions,
+    solvedProblems: solvedProblems.length,
+    languageStats: languageStats.map((item) => ({
+      language: item.language,
+      submissions: item._count._all,
+    })),
+  };
+}
