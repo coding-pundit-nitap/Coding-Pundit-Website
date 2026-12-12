@@ -13,6 +13,9 @@ model User {
   passwordHash String
   fullName     String
   avatarUrl    String?
+  rollNumber   String?       @unique
+  branch       BranchCode?
+  year         Int?
 
   status AccountStatus @default(PENDING)
 
@@ -43,6 +46,15 @@ enum AccountStatus {
   ACTIVE
   REJECTED
   SUSPENDED
+}
+
+enum BranchCode {
+  CS
+  EC
+  EE
+  ME
+  CE
+  BT
 }
 
 model Session {

@@ -4,6 +4,7 @@ import { prisma } from '@pundit/db';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildApp } from '@/app';
+import { createTestStudentDetails } from './helpers/registration';
 
 describe('Authentication API', () => {
   let app: FastifyInstance;
@@ -17,7 +18,7 @@ describe('Authentication API', () => {
     return email;
   }
 
-  async function register(email = newEmail()) {
+  async function register(email = newEmail(), studentDetails = createTestStudentDetails()) {
     return app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
@@ -25,6 +26,7 @@ describe('Authentication API', () => {
         email,
         password,
         fullName: 'Auth Test User',
+        ...studentDetails,
       },
     });
   }
@@ -72,13 +74,22 @@ describe('Authentication API', () => {
 
   it('registers a new account with PENDING status', async () => {
     const email = newEmail();
-    const response = await register(email);
+    const studentDetails = createTestStudentDetails();
+    const response = await register(email, studentDetails);
 
     expect(response.statusCode).toBe(201);
     expect(response.json().data).toMatchObject({
       email,
       fullName: 'Auth Test User',
+      ...studentDetails,
       status: 'PENDING',
+    });
+
+    const user = await prisma.user.findUnique({ where: { email } });
+    expect(user).toMatchObject({
+      rollNumber: studentDetails.rollNumber,
+      branch: studentDetails.branch,
+      year: Number(studentDetails.year),
     });
     expect(response.json().data).not.toHaveProperty('passwordHash');
   });
@@ -92,6 +103,35 @@ describe('Authentication API', () => {
 
     expect(duplicate.statusCode).toBe(409);
     expect(duplicate.json().error.code).toBe('CONFLICT');
+  });
+
+  it('rejects a roll number that already belongs to another account', async () => {
+    const firstEmail = newEmail();
+    const studentDetails = createTestStudentDetails();
+    await register(firstEmail, studentDetails);
+
+    const duplicate = await register(newEmail(), studentDetails);
+
+    expect(duplicate.statusCode).toBe(409);
+    expect(duplicate.json().error.code).toBe('CONFLICT');
+  });
+
+  it('rejects a roll number that does not match the selected branch', async () => {
+    const response = await app.inject({
+      method: 'POST',
+      url: '/api/v1/auth/register',
+      payload: {
+        email: newEmail(),
+        password,
+        fullName: 'Auth Test User',
+        rollNumber: 'CS24B029',
+        branch: 'EC',
+        year: '2',
+      },
+    });
+
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error.code).toBe('VALIDATION_ERROR');
   });
 
   it('blocks login until an account is approved', async () => {
@@ -110,7 +150,8 @@ describe('Authentication API', () => {
 
   it('logs in an active user and sets authentication cookies', async () => {
     const email = newEmail();
-    await register(email);
+    const studentDetails = createTestStudentDetails();
+    await register(email, studentDetails);
     await activateUser(email);
 
     const response = await app.inject({
@@ -122,6 +163,7 @@ describe('Authentication API', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data).toMatchObject({
       email,
+      ...studentDetails,
       status: 'ACTIVE',
     });
     expect(getCookiePair(response, 'pundit_access')).toContain('pundit_access=');
@@ -130,7 +172,8 @@ describe('Authentication API', () => {
 
   it('returns the current active user from a valid access token', async () => {
     const email = newEmail();
-    await register(email);
+    const studentDetails = createTestStudentDetails();
+    await register(email, studentDetails);
     await activateUser(email);
 
     const login = await app.inject({
@@ -150,6 +193,7 @@ describe('Authentication API', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data).toMatchObject({
       email,
+      ...studentDetails,
       status: 'ACTIVE',
     });
     expect(response.json().data).not.toHaveProperty('passwordHash');

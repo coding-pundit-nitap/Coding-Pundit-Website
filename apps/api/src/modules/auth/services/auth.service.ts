@@ -3,7 +3,7 @@ import { createHash, randomBytes } from 'node:crypto';
 import argon2 from 'argon2';
 import { SignJWT, jwtVerify } from 'jose';
 
-import type { LoginDto, RegisterDto } from '@pundit/contracts';
+import type { CurrentUser, LoginDto, Permission, RegisterDto, StudyYear } from '@pundit/contracts';
 
 import { env } from '@/config';
 import { ConflictError, ForbiddenError, UnauthenticatedError } from '@/lib/errors';
@@ -24,14 +24,14 @@ const REFRESH_TOKEN_TTL = 30 * 24 * 60 * 60;
 
 type AuthUser = NonNullable<Awaited<ReturnType<typeof findAuthUserByEmail>>>;
 
-function toCurrentUser(user: AuthUser) {
+function toCurrentUser(user: AuthUser): CurrentUser {
   const roles = user.roles.map(({ role }) => ({
     id: role.id,
     slug: role.slug,
     name: role.name,
     description: role.description,
     isSystem: role.isSystem,
-    permissions: role.permissions.map(({ permission }) => permission),
+    permissions: role.permissions.map(({ permission }) => permission as Permission),
   }));
 
   return {
@@ -39,6 +39,9 @@ function toCurrentUser(user: AuthUser) {
     email: user.email,
     fullName: user.fullName,
     avatarUrl: user.avatarUrl,
+    rollNumber: user.rollNumber,
+    branch: user.branch,
+    year: user.year === null ? null : (String(user.year) as StudyYear),
     status: user.status,
     isSuperAdmin: user.isSuperAdmin,
     roles,
@@ -101,12 +104,15 @@ export async function registerUser(input: RegisterDto) {
       email,
       passwordHash,
       fullName: input.fullName.trim(),
+      rollNumber: input.rollNumber.trim().toUpperCase(),
+      branch: input.branch,
+      year: Number(input.year),
     });
 
     return toCurrentUser(user);
   } catch (error) {
     if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'P2002') {
-      throw new ConflictError('An account with this email already exists');
+      throw new ConflictError('An account with this email or roll number already exists');
     }
 
     throw error;

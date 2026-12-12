@@ -4,6 +4,7 @@ import { prisma } from '@pundit/db';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildApp } from '@/app';
+import { createTestStudentDetails } from './helpers/registration';
 
 describe('Audit Logs API', () => {
   let app: FastifyInstance;
@@ -14,11 +15,12 @@ describe('Audit Logs API', () => {
   async function createUser(isSuperAdmin = false) {
     const email = `audit-${randomUUID()}@nitap.ac.in`;
     emails.push(email);
+    const studentDetails = createTestStudentDetails();
 
     await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password, fullName: 'Audit Test User' },
+      payload: { email, password, fullName: 'Audit Test User', ...studentDetails },
     });
 
     const user = await prisma.user.update({

@@ -1,4 +1,5 @@
 import { prisma } from '@pundit/db';
+import type { BranchCode as DbBranchCode } from '@pundit/db';
 
 const userInclude = {
   roles: {
@@ -34,6 +35,9 @@ export async function createAuthUser(data: {
   email: string;
   passwordHash: string;
   fullName: string;
+  rollNumber: string;
+  branch: DbBranchCode;
+  year: number;
 }) {
   return prisma.user.create({
     data,

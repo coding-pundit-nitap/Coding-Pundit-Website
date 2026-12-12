@@ -1,4 +1,10 @@
-import type { AccountStatus, ManagedUser, Permission, UpdateUserInput } from '@pundit/contracts';
+import type {
+  AccountStatus,
+  ManagedUser,
+  Permission,
+  StudyYear,
+  UpdateUserInput,
+} from '@pundit/contracts';
 
 import { NotFoundError, ForbiddenError } from '@/lib/errors';
 import { createAuditLog } from '@/modules/audit/services/audit.service';
@@ -27,6 +33,9 @@ function toManagedUser(user: NonNullable<Awaited<ReturnType<typeof findUserById>
     email: user.email,
     fullName: user.fullName,
     avatarUrl: user.avatarUrl,
+    rollNumber: user.rollNumber,
+    branch: user.branch,
+    year: user.year === null ? null : (String(user.year) as StudyYear),
     status: user.status,
     isSuperAdmin: user.isSuperAdmin,
     roles,

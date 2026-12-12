@@ -28,6 +28,7 @@ export async function findUsers(input: ListUsersInput) {
           OR: [
             { fullName: { contains: input.search, mode: 'insensitive' as const } },
             { email: { contains: input.search, mode: 'insensitive' as const } },
+            { rollNumber: { contains: input.search, mode: 'insensitive' as const } },
           ],
         }
       : {}),

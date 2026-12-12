@@ -14,7 +14,7 @@ jobs:
   verify:
     name: Lint, typecheck, test, build
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
 
     services:
       postgres:
@@ -76,6 +76,15 @@ jobs:
         run: pnpm test
         env:
           DATABASE_URL: postgresql://pundit:pundit@localhost:5432/coding_pundit_test?schema=public
+
+      - name: Install Playwright browser
+        run: pnpm --filter @pundit/web exec playwright install --with-deps chromium
+
+      - name: End-to-end tests
+        run: pnpm test:e2e
+        env:
+          DATABASE_URL: postgresql://pundit:pundit@localhost:5432/coding_pundit_test?schema=public
+          SESSION_SECRET: e2e-session-secret-at-least-32-characters-long
 
       - name: Build
         run: pnpm build

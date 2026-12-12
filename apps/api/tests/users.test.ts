@@ -4,6 +4,7 @@ import { prisma } from '@pundit/db';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildApp } from '@/app';
+import { createTestStudentDetails } from './helpers/registration';
 
 describe('User Management API', () => {
   let app: FastifyInstance;
@@ -14,11 +15,12 @@ describe('User Management API', () => {
   async function createUser(isSuperAdmin = false) {
     const email = `users-${randomUUID()}@nitap.ac.in`;
     emails.push(email);
+    const studentDetails = createTestStudentDetails();
 
     await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email, password, fullName: 'Test User' },
+      payload: { email, password, fullName: 'Test User', ...studentDetails },
     });
 
     const user = await prisma.user.update({
@@ -40,7 +42,7 @@ describe('User Management API', () => {
 
     if (!cookie) throw new Error('Access cookie missing');
 
-    return { cookie, userId: user.id, email };
+    return { cookie, userId: user.id, email, studentDetails };
   }
 
   beforeAll(async () => {
@@ -91,13 +93,16 @@ describe('User Management API', () => {
 
     const response = await app.inject({
       method: 'GET',
-      url: `/api/v1/users?search=${encodeURIComponent(target.email)}`,
+      url: `/api/v1/users?search=${encodeURIComponent(target.studentDetails.rollNumber)}`,
       headers: { cookie: admin.cookie },
     });
 
     expect(response.statusCode).toBe(200);
     expect(response.json().data).toHaveLength(1);
     expect(response.json().data[0].email).toBe(target.email);
+    expect(response.json().data[0].rollNumber).toBe(target.studentDetails.rollNumber);
+    expect(response.json().data[0].branch).toBe(target.studentDetails.branch);
+    expect(response.json().data[0].year).toBe(target.studentDetails.year);
     expect(response.json().meta.pagination.total).toBe(1);
   });
 
@@ -114,6 +119,9 @@ describe('User Management API', () => {
     expect(response.statusCode).toBe(200);
     expect(response.json().data.id).toBe(target.userId);
     expect(response.json().data.email).toBe(target.email);
+    expect(response.json().data.rollNumber).toBe(target.studentDetails.rollNumber);
+    expect(response.json().data.branch).toBe(target.studentDetails.branch);
+    expect(response.json().data.year).toBe(target.studentDetails.year);
     expect(response.json().data).not.toHaveProperty('passwordHash');
   });
 

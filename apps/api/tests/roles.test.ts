@@ -6,6 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { buildApp } from '@/app';
 import { requirePermission } from '@/lib/auth/authorization';
 import { createRole } from '@/modules/roles/services/role.service';
+import { createTestStudentDetails } from './helpers/registration';
 
 describe('Role Management API', () => {
   let app: FastifyInstance;
@@ -21,11 +22,12 @@ describe('Role Management API', () => {
 
   async function createUser(isSuperAdmin = false) {
     const userEmail = email();
+    const studentDetails = createTestStudentDetails();
 
     await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
-      payload: { email: userEmail, password, fullName: 'RBAC Test User' },
+      payload: { email: userEmail, password, fullName: 'RBAC Test User', ...studentDetails },
     });
 
     const user = await prisma.user.update({

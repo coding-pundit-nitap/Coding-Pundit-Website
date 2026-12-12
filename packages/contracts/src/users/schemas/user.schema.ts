@@ -1,6 +1,11 @@
 import { paginationQuerySchema } from '../../common/schemas/pagination.schema';
 import { z } from 'zod';
 
+import {
+  branchCodeSchema,
+  rollNumberSchema,
+  studyYearSchema,
+} from '../../auth/schemas/student.schema';
 import { permissionSchema, roleSchema } from '../../roles/schemas/role.schema';
 import { ACCOUNT_STATUS } from '../constants/account-status.constants';
 
@@ -11,6 +16,9 @@ export const currentUserSchema = z.object({
   email: z.email(),
   fullName: z.string(),
   avatarUrl: z.url().nullable(),
+  rollNumber: rollNumberSchema.nullable(),
+  branch: branchCodeSchema.nullable(),
+  year: studyYearSchema.nullable(),
   status: accountStatusSchema,
   isSuperAdmin: z.boolean(),
   roles: z.array(roleSchema),
@@ -29,6 +37,9 @@ export const managedUserSchema = z.object({
   email: z.email(),
   fullName: z.string(),
   avatarUrl: z.url().nullable(),
+  rollNumber: rollNumberSchema.nullable(),
+  branch: branchCodeSchema.nullable(),
+  year: studyYearSchema.nullable(),
   status: accountStatusSchema,
   isSuperAdmin: z.boolean(),
   roles: z.array(roleSchema),
