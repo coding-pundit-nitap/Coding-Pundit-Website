@@ -5,7 +5,7 @@ const databaseUrl =
   'postgresql://pundit:pundit@localhost:5432/coding_pundit_test?schema=public';
 const sessionSecret =
   process.env.SESSION_SECRET ?? 'e2e-session-secret-at-least-32-characters-long';
-const baseURL = 'http://127.0.0.1:3000';
+const baseURL = 'http://localhost:3000';
 
 process.env.DATABASE_URL ??= databaseUrl;
 process.env.SESSION_SECRET ??= sessionSecret;
