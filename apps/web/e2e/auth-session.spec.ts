@@ -83,7 +83,9 @@ test('registers a pending member and blocks sign-in until approval', async ({ pa
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
 
-  await expect(page.getByRole('alert')).toContainText('awaiting admin approval');
+  await expect(
+    page.getByRole('alert').filter({ hasText: 'Your account is awaiting admin approval' }),
+  ).toBeVisible();
 });
 
 test('refreshes an approved session and logs out across the website', async ({ page, context }) => {
