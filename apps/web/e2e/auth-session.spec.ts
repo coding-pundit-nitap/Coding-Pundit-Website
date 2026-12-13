@@ -28,7 +28,37 @@ async function submitSignup(page: Page, email: string, rollNumber: string): Prom
   await page.getByLabel('Institute email').fill(email);
   await page.getByLabel('Password', { exact: true }).fill(password);
   await page.getByLabel('Confirm password').fill(password);
+
+  const registrationResponsePromise = page.waitForResponse(
+    (response) => {
+      const url = new URL(response.url());
+      return url.pathname === '/api/v1/auth/register' && response.request().method() === 'POST';
+    },
+    { timeout: 10_000 },
+  );
   await page.getByRole('button', { name: 'Create account' }).click();
+
+  const registrationResponse = await registrationResponsePromise;
+  if (registrationResponse.status() !== 201) {
+    throw new Error(
+      `Signup API returned HTTP ${registrationResponse.status()}: ${await registrationResponse.text()}`,
+    );
+  }
+}
+
+async function expectSignupSuccessNotice(page: Page): Promise<void> {
+  const statusNotice = page.getByRole('status');
+  const errorNotice = page.getByRole('alert');
+
+  await expect(statusNotice.or(errorNotice)).toBeVisible();
+
+  if (await errorNotice.count()) {
+    throw new Error(
+      `Signup API returned HTTP 201, but the form showed an error: ${await errorNotice.innerText()}`,
+    );
+  }
+
+  await expect(statusNotice).toContainText('administrator must approve your account');
 }
 
 test.afterEach(async () => {
@@ -49,7 +79,7 @@ test('registers a pending member and blocks sign-in until approval', async ({ pa
 
   await submitSignup(page, email, studentDetails.rollNumber);
 
-  await expect(page.getByRole('status')).toContainText('administrator must approve your account');
+  await expectSignupSuccessNotice(page);
 
   const user = await prisma.user.findUnique({ where: { email } });
   expect(user).toMatchObject({
@@ -73,7 +103,7 @@ test('refreshes an approved session and logs out across the website', async ({ p
   testEmails.push(email);
 
   await submitSignup(page, email, studentDetails.rollNumber);
-  await expect(page.getByRole('status')).toContainText('administrator must approve your account');
+  await expectSignupSuccessNotice(page);
   await prisma.user.update({ where: { email }, data: { status: 'ACTIVE' } });
 
   await page.goto('/login');
