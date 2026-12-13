@@ -83,9 +83,7 @@ test('registers a pending member and blocks sign-in until approval', async ({ pa
   await page.getByLabel('Password').fill(password);
   await page.getByRole('button', { name: 'Log in' }).click();
 
-  await expect(
-    page.getByRole('alert').filter({ hasText: 'Your account is awaiting admin approval' }),
-  ).toBeVisible();
+  await expect(page.locator('p[role="alert"]')).toContainText('awaiting admin approval');
 });
 
 test('refreshes an approved session and logs out across the website', async ({ page, context }) => {
@@ -108,7 +106,7 @@ test('refreshes an approved session and logs out across the website', async ({ p
   await expect(page.getByText('E2E Member', { exact: true })).toBeVisible();
 
   await page.getByRole('button', { name: 'Log out' }).click();
-  await expect(page.getByRole('link', { name: 'Log in' })).toBeVisible();
+  await expect(page.getByRole('banner').getByRole('link', { name: 'Log in' })).toBeVisible();
 
   const refreshStatus = await page.evaluate(async () => {
     const response = await fetch('/api/v1/auth/refresh', { method: 'POST' });

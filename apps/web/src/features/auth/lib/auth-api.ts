@@ -22,8 +22,18 @@ export function getCurrentUser(): Promise<CurrentUser> {
   return apiFetch('/auth/me', currentUserSchema);
 }
 
+let refreshPromise: Promise<CurrentUser> | null = null;
+
 export function refreshSession(): Promise<CurrentUser> {
-  return apiFetch('/auth/refresh', currentUserSchema, { method: 'POST' });
+  if (!refreshPromise) {
+    refreshPromise = apiFetch('/auth/refresh', currentUserSchema, {
+      method: 'POST',
+    }).finally(() => {
+      refreshPromise = null;
+    });
+  }
+
+  return refreshPromise;
 }
 
 export function logoutAccount(): Promise<void> {

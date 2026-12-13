@@ -46,7 +46,10 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     );
   }
 
-  if (request.method === 'POST' && request.headers.get('origin') !== new URL(request.url).origin) {
+  const requestOrigin = new URL(request.url).origin;
+  const originHeader = request.headers.get('origin');
+
+  if (request.method === 'POST' && originHeader !== requestOrigin) {
     return failure('This request could not be verified.', 403, 'FORBIDDEN');
   }
 
