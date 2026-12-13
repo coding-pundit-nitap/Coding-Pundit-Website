@@ -4,6 +4,7 @@ import { prisma } from '@pundit/db';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildApp } from '@/app';
+import { createTestStudentDetails } from './helpers/registration';
 
 describe('Dashboard API', () => {
   let app: FastifyInstance;
@@ -12,15 +13,22 @@ describe('Dashboard API', () => {
   async function createUser() {
     const email = `dashboard-${randomUUID()}@nitap.ac.in`;
 
-    await app.inject({
+    const registration = await app.inject({
       method: 'POST',
       url: '/api/v1/auth/register',
       payload: {
         email,
         password: 'StrongPassword123',
         fullName: 'Dashboard Test User',
+        ...createTestStudentDetails(),
       },
     });
+
+    if (registration.statusCode !== 201) {
+      throw new Error(
+        `Could not register dashboard test user (${registration.statusCode}): ${registration.body}`,
+      );
+    }
 
     const user = await prisma.user.update({
       where: { email },
