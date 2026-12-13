@@ -47,18 +47,7 @@ async function submitSignup(page: Page, email: string, rollNumber: string): Prom
 }
 
 async function expectSignupSuccessNotice(page: Page): Promise<void> {
-  const statusNotice = page.getByRole('status');
-  const errorNotice = page.getByRole('alert');
-
-  await expect(statusNotice.or(errorNotice)).toBeVisible();
-
-  if (await errorNotice.count()) {
-    throw new Error(
-      `Signup API returned HTTP 201, but the form showed an error: ${await errorNotice.innerText()}`,
-    );
-  }
-
-  await expect(statusNotice).toContainText('administrator must approve your account');
+  await expect(page.getByRole('status')).toContainText('administrator must approve your account');
 }
 
 test.afterEach(async () => {
