@@ -65,16 +65,8 @@ export function EventRegistration({ eventId, compact = false }: EventRegistratio
   }
 
   return (
-    <section
-      className={
-        compact
-          ? 'border-border bg-muted/30 rounded-lg border p-3'
-          : 'border-border bg-muted/30 mt-8 rounded-xl border p-5'
-      }
-    >
-      <h2 className={compact ? 'text-sm font-semibold' : 'text-lg font-semibold'}>
-        Event registration
-      </h2>
+    <section className="border-border bg-muted/30 mt-8 rounded-xl border p-5">
+      <h2 className="text-lg font-semibold">Event registration</h2>
 
       {loading ? (
         <p className="text-muted-foreground mt-2 text-sm">Checking registration status...</p>
