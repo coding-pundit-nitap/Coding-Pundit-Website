@@ -65,6 +65,12 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
 
   const isSubmissionStatsRead = request.method === 'GET' && endpoint === 'submissions/stats';
 
+  const isBookmarkRead = request.method === 'GET' && endpoint === 'bookmarks';
+
+  const isBookmarkMutation =
+    ['POST', 'DELETE'].includes(request.method) &&
+    /^bookmarks\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
+
   const isSubmissionDetailRead =
     request.method === 'GET' &&
     /^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
@@ -116,6 +122,8 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     !isUserProgressRead &&
     !isSubmissionHistoryRead &&
     !isSubmissionStatsRead &&
+    !isBookmarkRead &&
+    !isBookmarkMutation &&
     !isSubmissionDetailRead &&
     !isProblemCreate &&
     !isProblemBulkCreate &&
