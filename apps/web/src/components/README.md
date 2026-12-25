@@ -21,10 +21,9 @@ components/
     index.ts
   motion/               'use client' animation wrappers, all built on @/lib/gsap
     DotField/           cursor-reactive dot canvas for a hero background
+    ExpandMedia/        a full-width <figure> that grows from the text column to the edges
     Magnetic/           pulls its child toward the pointer
     Marquee/            seamless horizontal loop; slows on hover and focus
-    ParallaxMedia/      a <figure> that unclips and drifts as it scrolls
-    ProgressLine/       vertical line that fills as its parent scrolls past
     Reveal/             staggers its direct children in on scroll
     ScrambleText/       decodes a short label from scrambled letters on scroll
     SplitHeading/       h1/h2 whose words rise in on scroll or after the intro

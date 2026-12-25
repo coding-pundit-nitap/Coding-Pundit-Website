@@ -58,7 +58,11 @@ export function HeroView({ name, tagline, description, photo }: HeroViewProps) {
         gsap.set('[data-hero-intro]', { autoAlpha: 1 });
         timeline
           .set(tokens, { text: '' }, 0)
-          .from(split.chars, { yPercent: 100, stagger: 0.025 }, 0)
+          .from(
+            split.chars,
+            { yPercent: 100, stagger: 0.025, onComplete: () => split?.revert() },
+            0,
+          )
           .from('[data-hero-tagline]', { yPercent: 100 }, 0.2)
           .from('[data-hero-fade]', { y: 16, autoAlpha: 0, stagger: 0.08 }, 0.35)
           .from('[data-hero-terminal]', { y: 32, autoAlpha: 0, duration: 1.1 }, 0.4)

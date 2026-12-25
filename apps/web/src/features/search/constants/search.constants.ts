@@ -18,10 +18,10 @@ export const SEARCH_GROUP_LABELS: Record<(typeof SEARCH_GROUP_IDS)[number], stri
   events: 'Events',
   contests: 'Contests',
   discussions: 'Discussions',
-  team: 'Core team',
+  team: 'People',
   news: 'News',
   resources: 'Resources',
-  photos: 'Photos',
+  photos: 'Photos and film',
 };
 
 export const SEARCH_SUGGESTION_GROUP_IDS: readonly (typeof SEARCH_GROUP_IDS)[number][] = [
@@ -35,7 +35,17 @@ export const SEARCH_RESULTS_PER_GROUP = 5;
 
 export const SEARCH_SUGGESTIONS_PER_GROUP = 3;
 
+export const SEARCH_LEADERSHIP_HREF = '/#leadership';
+
+export const SEARCH_PAST_LEADERS_HREF = '/#past-leaders';
+
 export const SEARCH_PHOTO_DETAIL = 'Events gallery';
+
+export const SEARCH_PHOTO_HREF = '/events#events-gallery';
+
+export const SEARCH_FILM_DETAIL = 'Intro film';
+
+export const SEARCH_FILM_HREF = '/#club-intro';
 
 export const SEARCH_INDEX_PATH = '/api/search';
 

@@ -1,1 +1,0 @@
-export { EventsGallerySection } from './EventsGallerySection';

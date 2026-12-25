@@ -147,7 +147,7 @@ export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
       {items.length > 0 && calendar}
 
       {pastItems.length > 0 && (
-        <section aria-labelledby="past-events-heading">
+        <section id="past-events" aria-labelledby="past-events-heading">
           <div className="mb-6 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <h2
@@ -171,7 +171,7 @@ export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
 
       {photos.length > 0 && (
         <GalleryLightbox photos={photos}>
-          <section aria-labelledby="events-gallery-heading">
+          <section id="events-gallery" aria-labelledby="events-gallery-heading">
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <h2
