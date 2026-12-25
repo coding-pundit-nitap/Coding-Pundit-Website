@@ -20,13 +20,19 @@ export function FooterSignoff({ wordmark, backToTopLabel }: FooterSignoffProps) 
     if (!element) return;
 
     const split = SplitText.create(element, { type: 'chars', mask: 'chars' });
-    gsap.from(split.chars, {
+    const rise = gsap.from(split.chars, {
       yPercent: 100,
       ease: 'none',
       stagger: 0.04,
       scrollTrigger: { trigger: element, start: 'top bottom', end: 'bottom bottom', scrub: 0.5 },
     });
-    return () => split.revert();
+    const pageHeight = new ResizeObserver(() => rise.scrollTrigger?.refresh());
+    pageHeight.observe(document.body);
+
+    return () => {
+      pageHeight.disconnect();
+      split.revert();
+    };
   });
 
   return (
