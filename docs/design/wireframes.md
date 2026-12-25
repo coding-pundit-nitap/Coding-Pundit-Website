@@ -14,10 +14,13 @@ A few things before you start:
 
 ![Home](wireframes/home.png)
 
-- Hero with "Start Coding" and "Explore Club".
-- Daily coding challenge: question of the day plus today's top solvers.
-- Weekly streak tracker.
-- Explore the club cards, then what's happening (events, highlights, announcements).
+Redrawn in December 2026, so it no longer matches the Eraser board.
+
+- Hero, then who we are with the club film. It plays silently on the page; "Watch the film" opens it with sound.
+- This year's leaders, then the past leadership board.
+- Question of the day with today's top solvers, and the weekly streak.
+- What we do tiles, latest news, then upcoming events with the last few past events below.
+- Closing band with a join button.
 
 ## Practice
 

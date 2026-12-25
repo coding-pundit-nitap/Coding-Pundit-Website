@@ -1,0 +1,3 @@
+export const EXPAND_MEDIA_COLUMN_WIDTH = 1088;
+
+export const EXPAND_MEDIA_GUTTER = 40;

@@ -22,7 +22,7 @@ export function StreakSection() {
   const isGuest = status === 'loading' || status === 'guest';
 
   return (
-    <section aria-labelledby="streak-title" className="pt-16 sm:pt-20">
+    <section aria-labelledby="streak-title" className="pb-16 pt-5 sm:pb-24">
       <ContentColumn>
         <div className="rounded-card border-border bg-card grid gap-6 border p-5 sm:p-8 lg:grid-cols-[1fr_auto_1fr] lg:items-center lg:gap-8">
           <div className="flex items-start gap-4">

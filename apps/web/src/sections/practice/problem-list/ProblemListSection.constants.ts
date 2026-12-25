@@ -12,6 +12,10 @@ export const EMPTY_PROBLEM_PAGE: ProblemPage = {
   pagination: { page: 1, limit: PROBLEM_LIST_PAGE_SIZE, total: 0, totalPages: 0 },
 };
 
+export const BOOKMARK_LOAD_ERROR = 'Your bookmarks could not be loaded.';
+
+export const BOOKMARK_SAVE_ERROR = 'That bookmark could not be saved. Please try again.';
+
 export const PRACTICE_STATS_HEADING = 'Your practice stats';
 
 export const PRACTICE_STATS_GUEST_CTA = 'Log in to track your stats';

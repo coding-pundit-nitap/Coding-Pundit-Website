@@ -155,7 +155,10 @@ export function SubmissionDetailSection() {
       <ContentColumn className="py-16">
         <div className="border-border bg-card rounded-xl border p-8 text-center">
           <p className="text-rose-600">{error || 'Submission not found.'}</p>
-          <Link href="/submissions" className="text-primary mt-4 inline-block text-sm font-medium">
+          <Link
+            href="/practice?tab=submissions"
+            className="text-primary mt-4 inline-block text-sm font-medium"
+          >
             Back to history
           </Link>
         </div>
@@ -173,7 +176,7 @@ export function SubmissionDetailSection() {
 
       <ContentColumn className="py-10 sm:py-14">
         <Link
-          href="/submissions"
+          href="/practice?tab=submissions"
           className="text-muted-foreground hover:text-foreground mb-6 inline-flex items-center gap-2 text-sm transition"
         >
           <ArrowLeft className="size-4" />

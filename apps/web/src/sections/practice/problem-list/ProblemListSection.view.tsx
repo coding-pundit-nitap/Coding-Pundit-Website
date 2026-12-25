@@ -1,18 +1,18 @@
 'use client';
 
-import type { Route } from 'next';
 import Link from 'next/link';
-import { ArrowRight, CheckCircle2, Code2, Search } from 'lucide-react';
+import { ArrowRight, Code2, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
 import { buttonVariants, cn, EmptyState, Input } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
 import {
+  BookmarkButton,
   DIFFICULTIES,
   DIFFICULTY_LABELS,
-  DifficultyBadge,
   getProblemTopics,
+  ProblemRow,
 } from '@/features/problems';
 import type { ProblemTopic } from '@/features/problems';
 
@@ -21,6 +21,7 @@ import { PracticeContinueLearning } from './PracticeContinueLearning';
 import { PracticeStats } from './PracticeStats';
 import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_SELECT_CLASSES } from './ProblemListSection.constants';
 import type { ProblemListViewProps } from './ProblemListSection.interface';
+import { useBookmarks } from './use-bookmarks';
 import { usePracticeProgress } from './use-practice-progress';
 import { useProblemFilters } from './use-problem-filters';
 
@@ -39,6 +40,7 @@ export function ProblemListView({
     useProblemFilters(filters);
   const { filtered, isReady, nextProblem, progressByProblemId, session } =
     usePracticeProgress(filters);
+  const { bookmarkedIds, bookmarkError, toggleBookmark } = useBookmarks(session);
 
   useEffect(() => {
     let active = true;
@@ -191,6 +193,12 @@ export function ProblemListView({
         </div>
       </div>
 
+      {bookmarkError && (
+        <p role="alert" className="text-destructive text-sm">
+          {bookmarkError}
+        </p>
+      )}
+
       {isListLoading ? (
         <div aria-hidden="true" className="bg-muted rounded-card h-80 motion-safe:animate-pulse" />
       ) : problems.length === 0 ? (
@@ -210,42 +218,27 @@ export function ProblemListView({
             isPending && 'opacity-60',
           )}
         >
-          {problems.map((problem) => {
-            const status = progressByProblemId.get(problem.id)?.status;
-
-            return (
-              <li key={problem.id}>
-                <Link
-                  href={`/practice/${problem.slug}` as Route}
-                  className="hover:bg-muted/60 focus-visible:bg-muted group flex items-center gap-4 px-5 py-4 transition-colors focus-visible:outline-none"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-foreground flex items-center gap-2 font-medium">
-                      {problem.title}
-                      {status === 'SOLVED' && (
-                        <CheckCircle2
-                          aria-label="Solved"
-                          className="text-primary size-4 shrink-0"
-                        />
-                      )}
-                      {status === 'ATTEMPTED' && (
-                        <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs">
-                          Attempted
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-muted-foreground mt-1 truncate text-sm">
-                      {problem.tags.length > 0
-                        ? problem.tags.map(({ tag }) => tag.name).join(' · ')
-                        : problem.description}
-                    </p>
-                  </div>
-                  <DifficultyBadge difficulty={problem.difficulty} />
-                  <ArrowRight className="text-muted-foreground group-hover:text-primary hidden size-4 shrink-0 transition-transform group-hover:translate-x-1 sm:block" />
-                </Link>
-              </li>
-            );
-          })}
+          {problems.map((problem) => (
+            <ProblemRow
+              key={problem.id}
+              problem={problem}
+              detail={
+                problem.tags.length > 0
+                  ? problem.tags.map(({ tag }) => tag.name).join(' · ')
+                  : problem.description
+              }
+              status={progressByProblemId.get(problem.id)?.status}
+              action={
+                session === 'member' && (
+                  <BookmarkButton
+                    problemTitle={problem.title}
+                    isSaved={bookmarkedIds.has(problem.id)}
+                    onToggle={() => toggleBookmark(problem.id)}
+                  />
+                )
+              }
+            />
+          ))}
         </ul>
       )}
 
