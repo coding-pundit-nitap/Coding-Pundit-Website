@@ -1,13 +1,13 @@
 import { Suspense } from 'react';
 
 import { Preloader } from '@/components';
-import { ClubHighlightsSection } from '@/sections/home/club-highlights';
+import { ClubIntroSection } from '@/sections/home/club-intro';
 import { DailyChallengeSection } from '@/sections/home/daily-challenge';
-import { EventsGallerySection } from '@/sections/home/events-gallery';
 import { ExploreClubSection } from '@/sections/home/explore-club';
 import { HeroSection } from '@/sections/home/hero';
+import { JoinSection } from '@/sections/home/join';
 import { LatestNewsSection, LatestNewsSkeleton } from '@/sections/home/latest-news';
-import { PastEventsSection } from '@/sections/home/past-events';
+import { LeadershipSection } from '@/sections/home/leadership';
 import { StreakSection } from '@/sections/home/streak';
 import { HomeStatsSection } from '@/sections/home/stats';
 import { UpcomingEventsSection } from '@/sections/home/upcoming-events';
@@ -20,16 +20,16 @@ export default function HomePage() {
       <Preloader />
       <HeroSection />
       <HomeStatsSection />
+      <ClubIntroSection />
+      <LeadershipSection />
       <DailyChallengeSection />
+      <StreakSection />
+      <ExploreClubSection />
       <Suspense fallback={<LatestNewsSkeleton />}>
         <LatestNewsSection />
       </Suspense>
-      <StreakSection />
-      <ExploreClubSection />
       <UpcomingEventsSection />
-      <ClubHighlightsSection />
-      <EventsGallerySection />
-      <PastEventsSection />
+      <JoinSection />
     </>
   );
 }

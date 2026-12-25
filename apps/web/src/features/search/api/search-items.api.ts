@@ -2,12 +2,27 @@ import { getDiscussionAnchor, getDiscussionCategories, getDiscussions } from '@/
 import { formatContestDate, getPastContests, getUpcomingContests } from '@/features/contests';
 import { getCoreTeamMembers } from '@/features/core-team';
 import { EVENT_CATEGORIES, formatEventDate, getAllEvents } from '@/features/events';
+import { getClubFilm } from '@/features/film';
 import { getGalleryPhotos } from '@/features/gallery';
+import {
+  FACULTY_COORDINATOR_ROLE,
+  getCurrentLeadershipTerm,
+  getFacultyCoordinator,
+  getPastLeadershipTerms,
+  LEADERSHIP_ROLES,
+} from '@/features/leadership';
 import { getLearnResourceGroups, getLearnTracks, getLessonSummaries } from '@/features/learn';
 import { formatNewsDateLong, getAllNews } from '@/features/news';
 import { DIFFICULTY_LABELS, fetchAllPages, getProblems } from '@/features/problems';
 
-import { SEARCH_PHOTO_DETAIL } from '../constants';
+import {
+  SEARCH_FILM_DETAIL,
+  SEARCH_FILM_HREF,
+  SEARCH_LEADERSHIP_HREF,
+  SEARCH_PAST_LEADERS_HREF,
+  SEARCH_PHOTO_DETAIL,
+  SEARCH_PHOTO_HREF,
+} from '../constants';
 import { searchPages } from '../data/pages.data';
 import type { SearchItem } from '../types/search.types';
 
@@ -108,16 +123,55 @@ export async function getDiscussionItems(): Promise<SearchItem[]> {
   });
 }
 
-export async function getTeamItems(): Promise<SearchItem[]> {
-  const members = await getCoreTeamMembers();
+async function getLeaderItems(): Promise<SearchItem[]> {
+  const [facultyCoordinator, currentTerm, pastTerms] = await Promise.all([
+    getFacultyCoordinator(),
+    getCurrentLeadershipTerm(),
+    getPastLeadershipTerms(),
+  ]);
+  const terms = currentTerm ? [currentTerm, ...pastTerms] : pastTerms;
 
-  return members.map((member) => ({
-    id: member.slug,
-    title: member.name,
-    detail: member.designation,
-    href: `/core-team/${member.slug}`,
-    keywords: [member.designation, 'core team', 'member'],
-  }));
+  return [
+    {
+      id: 'faculty-coordinator',
+      title: facultyCoordinator.name,
+      detail: FACULTY_COORDINATOR_ROLE.label,
+      href: SEARCH_LEADERSHIP_HREF,
+      keywords: [FACULTY_COORDINATOR_ROLE.label, 'leader'],
+    },
+    ...terms.flatMap((term) =>
+      LEADERSHIP_ROLES.flatMap(({ key, label }) => {
+        const leader = term[key];
+
+        return leader
+          ? [
+              {
+                id: `${term.session}-${key}`,
+                title: leader.name,
+                detail: `${label} · ${term.session}`,
+                href: term === currentTerm ? SEARCH_LEADERSHIP_HREF : SEARCH_PAST_LEADERS_HREF,
+                keywords: [label, 'leader'],
+              },
+            ]
+          : [];
+      }),
+    ),
+  ];
+}
+
+export async function getTeamItems(): Promise<SearchItem[]> {
+  const [leaderItems, members] = await Promise.all([getLeaderItems(), getCoreTeamMembers()]);
+
+  return [
+    ...leaderItems,
+    ...members.map((member) => ({
+      id: member.slug,
+      title: member.name,
+      detail: member.designation,
+      href: `/core-team/${member.slug}`,
+      keywords: [member.designation, 'core team', 'member'],
+    })),
+  ];
 }
 
 export async function getNewsItems(): Promise<SearchItem[]> {
@@ -147,13 +201,22 @@ export async function getResourceItems(): Promise<SearchItem[]> {
 }
 
 export async function getPhotoItems(): Promise<SearchItem[]> {
-  const photos = await getGalleryPhotos();
+  const [film, photos] = await Promise.all([getClubFilm(), getGalleryPhotos()]);
 
-  return photos.map((photo) => ({
-    id: photo.id,
-    title: photo.title,
-    detail: SEARCH_PHOTO_DETAIL,
-    href: '/#events-gallery',
-    keywords: ['gallery', photo.kind],
-  }));
+  return [
+    {
+      id: 'club-film',
+      title: film.title,
+      detail: SEARCH_FILM_DETAIL,
+      href: SEARCH_FILM_HREF,
+      keywords: ['video', 'movie', 'intro', 'introduction'],
+    },
+    ...photos.map((photo) => ({
+      id: photo.id,
+      title: photo.title,
+      detail: SEARCH_PHOTO_DETAIL,
+      href: SEARCH_PHOTO_HREF,
+      keywords: ['gallery', photo.kind],
+    })),
+  ];
 }

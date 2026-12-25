@@ -25,7 +25,7 @@ export async function DailyChallengeSection() {
   const resetLabel = formatResetTime(challenge.resetsAt);
 
   return (
-    <section aria-labelledby="daily-challenge-heading" className="relative py-16 sm:py-20">
+    <section aria-labelledby="daily-challenge-heading" className="relative pt-16 sm:pt-24">
       <div className="bg-grid pointer-events-none absolute inset-0 -z-10 opacity-40 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]" />
 
       <ContentColumn>

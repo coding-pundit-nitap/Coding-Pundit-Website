@@ -1,4 +1,5 @@
 export * from './EventCard';
+export * from './EventRow';
 export * from './EventsNav';
 export * from './FeaturedEventCard';
 export * from './AdminEventsView';

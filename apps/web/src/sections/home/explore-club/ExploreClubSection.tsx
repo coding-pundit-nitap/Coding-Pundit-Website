@@ -1,3 +1,6 @@
+import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
+
 import { cn } from '@pundit/ui';
 
 import { ContentColumn, Reveal, SectionHeader, SpotlightCard } from '@/components';
@@ -20,45 +23,47 @@ export async function ExploreClubSection() {
     .map((member) => member.initials);
 
   return (
-    <section id="explore-club" className="py-24 sm:py-32">
+    <section id="explore-club" className="border-border bg-muted/60 border-t py-16 sm:py-24">
       <ContentColumn>
         <SectionHeader
           eyebrow={EXPLORE_CLUB_EYEBROW}
           title={EXPLORE_CLUB_TITLE}
           description={EXPLORE_CLUB_DESCRIPTION}
         />
-        <Reveal className="grid gap-4 sm:grid-cols-2 lg:grid-cols-6">
-          {EXPLORE_CLUB_ITEMS.map(({ title, description, icon: Icon, size, visual }, index) => (
+        <Reveal className="grid gap-3 sm:grid-cols-2 sm:gap-4 lg:grid-cols-6">
+          {EXPLORE_CLUB_ITEMS.map(({ title, description, href, icon: Icon, size, visual }) => (
             <SpotlightCard key={title} className={EXPLORE_CLUB_TILE_CLASSES[size]}>
-              <div
+              <Link
+                href={href}
                 className={cn(
-                  'group/tile flex h-full flex-col gap-8 p-7',
-                  size === 'wide' && 'sm:p-9 lg:flex-row lg:items-end lg:justify-between',
+                  'group/tile rounded-card focus-visible:outline-primary flex h-full gap-6 p-5 focus-visible:outline-2 focus-visible:-outline-offset-2 sm:flex-col sm:p-7',
+                  size === 'wide' && 'lg:flex-row lg:justify-between',
                 )}
               >
-                <div className={cn('flex flex-col', size === 'wide' && 'lg:max-w-[45%]')}>
-                  <div className="flex items-center gap-3">
-                    <div className="bg-secondary text-primary group-hover/tile:bg-primary group-hover/tile:text-primary-foreground flex size-11 items-center justify-center rounded-2xl transition-colors duration-500">
-                      <Icon className="size-5" />
-                    </div>
-                    <span className="text-muted-foreground/70 font-mono text-xs tabular-nums">
-                      {String(index + 1).padStart(2, '0')}
-                    </span>
+                <div
+                  className={cn(
+                    'flex flex-1 gap-4 sm:flex-col sm:gap-5',
+                    size === 'wide' && 'lg:max-w-[48%]',
+                  )}
+                >
+                  <div className="bg-secondary text-primary group-hover/tile:bg-primary group-hover/tile:text-primary-foreground flex size-11 shrink-0 items-center justify-center rounded-2xl transition-colors duration-500">
+                    <Icon className="size-5" aria-hidden="true" />
                   </div>
-                  <h3
-                    className={cn(
-                      'text-foreground mt-6 font-semibold tracking-tight',
-                      size === 'wide' ? 'text-3xl' : 'text-xl',
-                    )}
-                  >
-                    {title}
-                  </h3>
-                  <p className="text-muted-foreground mt-2 text-sm leading-6">{description}</p>
+                  <div className="min-w-0">
+                    <h3 className="text-foreground flex items-center gap-2 text-xl font-semibold tracking-tight">
+                      {title}
+                      <ArrowRight
+                        aria-hidden="true"
+                        className="text-primary size-4 transition-transform duration-300 group-hover/tile:translate-x-1"
+                      />
+                    </h3>
+                    <p className="text-muted-foreground mt-1.5 text-sm leading-6">{description}</p>
+                  </div>
                 </div>
                 <div
                   className={cn(
-                    'flex items-end',
-                    size === 'wide' ? 'lg:flex-1 lg:justify-end' : 'mt-auto',
+                    'hidden items-end sm:flex',
+                    size === 'wide' && 'lg:flex-1 lg:justify-end',
                   )}
                 >
                   <ExploreTileVisual
@@ -67,7 +72,7 @@ export async function ExploreClubSection() {
                     memberCount={members.length}
                   />
                 </div>
-              </div>
+              </Link>
             </SpotlightCard>
           ))}
         </Reveal>
