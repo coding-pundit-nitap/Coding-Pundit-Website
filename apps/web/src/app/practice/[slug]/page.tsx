@@ -44,6 +44,7 @@ export default async function ProblemDetailPage({ params }: ProblemDetailPagePro
         <ProblemStatementSection problem={problem} />
         <ProblemEditor
           problemId={problem.id}
+          slug={slug}
           timeLimitMs={problem.timeLimitMs}
           memoryLimitKB={problem.memoryLimitKB}
         />
