@@ -24,7 +24,7 @@ export default defineConfig({
     {
       command: 'pnpm --filter @pundit/api dev',
       url: 'http://127.0.0.1:4000/api/v1/health',
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
         DATABASE_URL: databaseUrl,
@@ -37,7 +37,7 @@ export default defineConfig({
     {
       command: 'pnpm --filter @pundit/web dev',
       url: baseURL,
-      reuseExistingServer: false,
+      reuseExistingServer: !process.env.CI,
       timeout: 120_000,
       env: {
         API_BASE_URL: 'http://127.0.0.1:4000',

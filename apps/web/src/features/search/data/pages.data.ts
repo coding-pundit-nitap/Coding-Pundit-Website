@@ -114,10 +114,24 @@ export const searchPages: SearchItem[] = [
     keywords: ['account', 'avatar', 'edit'],
   },
   {
+    id: 'progress',
+    title: 'My progress',
+    detail: 'Problems you solved and the ones left to finish',
+    href: '/practice?tab=progress',
+    keywords: ['solved', 'attempted', 'stats'],
+  },
+  {
+    id: 'bookmarks',
+    title: 'My bookmarks',
+    detail: 'Problems you saved for later',
+    href: '/practice?tab=bookmarks',
+    keywords: ['saved', 'favourites', 'later'],
+  },
+  {
     id: 'submissions',
     title: 'My submissions',
     detail: 'Code you submitted and its results',
-    href: '/submissions',
-    keywords: ['history', 'solutions', 'progress'],
+    href: '/practice?tab=submissions',
+    keywords: ['history', 'solutions', 'results'],
   },
 ];
