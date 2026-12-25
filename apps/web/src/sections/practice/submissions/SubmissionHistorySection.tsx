@@ -44,7 +44,11 @@ function statusClasses(status: string) {
   return 'bg-muted text-muted-foreground';
 }
 
-export function SubmissionHistorySection() {
+interface SubmissionHistorySectionProps {
+  showPageHeader?: boolean;
+}
+
+export function SubmissionHistorySection({ showPageHeader = true }: SubmissionHistorySectionProps) {
   const [authenticated, setAuthenticated] = useState<boolean | null>(null);
   const [items, setItems] = useState<SubmissionHistoryItem[]>([]);
   const [stats, setStats] = useState<SubmissionStats | null>(null);
@@ -113,11 +117,13 @@ export function SubmissionHistorySection() {
 
   return (
     <>
-      <PageHeader
-        eyebrow="Your coding activity"
-        title="Submission History"
-        description="Review your attempts, execution results and problem-solving progress."
-      />
+      {showPageHeader && (
+        <PageHeader
+          eyebrow="Your coding activity"
+          title="Submission History"
+          description="Review your attempts, execution results and problem-solving progress."
+        />
+      )}
 
       <ContentColumn className="py-10 sm:py-14">
         {authenticated === false ? (

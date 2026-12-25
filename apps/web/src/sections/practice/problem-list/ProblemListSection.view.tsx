@@ -13,9 +13,12 @@ import {
   DIFFICULTIES,
   DIFFICULTY_LABELS,
   DifficultyBadge,
+  addBookmark,
+  getBookmarks,
   getNextProblem,
   getProblemTopics,
   getUserProblemProgress,
+  removeBookmark,
 } from '@/features/problems';
 import type {
   Problem,
@@ -66,6 +69,9 @@ export function ProblemListView({
   const [progress, setProgress] = useState<ProblemProgress[]>([]);
   const [isAuthenticated, setIsAuthenticated] = useState(false);
   const [isProgressReady, setIsProgressReady] = useState(false);
+  const [bookmarkIds, setBookmarkIds] = useState<Set<string>>(new Set());
+  const [bookmarking, setBookmarking] = useState<string | null>(null);
+  const [bookmarkError, setBookmarkError] = useState('');
 
   const updateUrl = useCallback(
     (updates: Record<string, string | undefined>) => {
@@ -100,9 +106,24 @@ export function ProblemListView({
 
         if (session) {
           setIsAuthenticated(true);
-          const userProgress = await getUserProblemProgress();
+          const [progressResult, bookmarksResult] = await Promise.allSettled([
+            getUserProblemProgress(),
+            getBookmarks(1, 100),
+          ]);
 
-          if (active) setProgress(userProgress);
+          if (active) {
+            setProgress(progressResult.status === 'fulfilled' ? progressResult.value : []);
+
+            setBookmarkIds(
+              bookmarksResult.status === 'fulfilled'
+                ? new Set(bookmarksResult.value.data.map((item) => item.problemId))
+                : new Set(),
+            );
+
+            if (bookmarksResult.status === 'rejected') {
+              setBookmarkError('Unable to load bookmarks. Try again.');
+            }
+          }
         }
       } catch {
         if (active) setProgress([]);
@@ -127,6 +148,31 @@ export function ProblemListView({
 
     return () => window.clearTimeout(timer);
   }, [search, initialFilters.search, updateUrl]);
+
+  async function handleBookmarkToggle(problemId: string) {
+    const isBookmarked = bookmarkIds.has(problemId);
+
+    setBookmarking(problemId);
+    setBookmarkError('');
+
+    try {
+      if (isBookmarked) {
+        await removeBookmark(problemId);
+        setBookmarkIds((current) => {
+          const next = new Set(current);
+          next.delete(problemId);
+          return next;
+        });
+      } else {
+        await addBookmark(problemId);
+        setBookmarkIds((current) => new Set(current).add(problemId));
+      }
+    } catch {
+      setBookmarkError('Unable to update bookmark. Try again.');
+    } finally {
+      setBookmarking(null);
+    }
+  }
 
   const progressByProblemId = useMemo(
     () => new Map(progress.map((item) => [item.problem.id, item])),
@@ -281,44 +327,70 @@ export function ProblemListView({
           description="Try another search or reset your filters."
         />
       ) : (
-        <ul className="border-border bg-card divide-border rounded-card divide-y overflow-hidden border">
-          {problems.map((problem) => {
-            const status = progressByProblemId.get(problem.id)?.status;
+        <>
+          {bookmarkError && (
+            <p role="alert" className="text-destructive text-sm">
+              {bookmarkError}
+            </p>
+          )}
+          <ul className="border-border bg-card divide-border rounded-card divide-y overflow-hidden border">
+            {problems.map((problem) => {
+              const status = progressByProblemId.get(problem.id)?.status;
 
-            return (
-              <li key={problem.id}>
-                <Link
-                  href={`/practice/${problem.slug}` as Route}
-                  className="hover:bg-muted/60 focus-visible:bg-muted group flex items-center gap-4 px-5 py-4 transition-colors focus-visible:outline-none"
-                >
-                  <div className="min-w-0 flex-1">
-                    <p className="text-foreground flex items-center gap-2 font-medium">
-                      {problem.title}
-                      {status === 'SOLVED' && (
-                        <CheckCircle2
-                          aria-label="Solved"
-                          className="text-primary size-4 shrink-0"
-                        />
-                      )}
-                      {status === 'ATTEMPTED' && (
-                        <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs">
-                          Attempted
-                        </span>
-                      )}
-                    </p>
-                    <p className="text-muted-foreground mt-1 truncate text-sm">
-                      {problem.tags.length > 0
-                        ? problem.tags.map(({ tag }) => tag.name).join(' · ')
-                        : problem.description}
-                    </p>
-                  </div>
-                  <DifficultyBadge difficulty={problem.difficulty} />
-                  <ArrowRight className="text-muted-foreground group-hover:text-primary hidden size-4 shrink-0 transition-transform group-hover:translate-x-1 sm:block" />
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+              return (
+                <li key={problem.id} className="flex items-center gap-3 px-5 py-4">
+                  <Link
+                    href={`/practice/${problem.slug}` as Route}
+                    className="hover:bg-muted/60 focus-visible:bg-muted group flex min-w-0 flex-1 items-center gap-4 transition-colors focus-visible:outline-none"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <p className="text-foreground flex items-center gap-2 font-medium">
+                        {problem.title}
+                        {status === 'SOLVED' && (
+                          <CheckCircle2
+                            aria-label="Solved"
+                            className="text-primary size-4 shrink-0"
+                          />
+                        )}
+                        {status === 'ATTEMPTED' && (
+                          <span className="bg-primary/10 text-primary rounded-full px-2 py-0.5 text-xs">
+                            Attempted
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-muted-foreground mt-1 truncate text-sm">
+                        {problem.tags.length > 0
+                          ? problem.tags.map(({ tag }) => tag.name).join(' · ')
+                          : problem.description}
+                      </p>
+                    </div>
+                    <DifficultyBadge difficulty={problem.difficulty} />
+                    <ArrowRight className="text-muted-foreground group-hover:text-primary hidden size-4 shrink-0 transition-transform group-hover:translate-x-1 sm:block" />
+                  </Link>
+                  {isAuthenticated && (
+                    <button
+                      type="button"
+                      disabled={bookmarking === problem.id}
+                      onClick={() => void handleBookmarkToggle(problem.id)}
+                      className="border-border hover:bg-muted rounded-md border px-3 py-2 text-xs font-medium disabled:opacity-50"
+                      aria-label={
+                        bookmarkIds.has(problem.id)
+                          ? `Remove ${problem.title} from bookmarks`
+                          : `Bookmark ${problem.title}`
+                      }
+                    >
+                      {bookmarking === problem.id
+                        ? 'Saving...'
+                        : bookmarkIds.has(problem.id)
+                          ? 'Remove'
+                          : 'Bookmark'}
+                    </button>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
 
       {pagination.totalPages > 1 && (
