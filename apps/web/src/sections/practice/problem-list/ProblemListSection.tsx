@@ -1,4 +1,3 @@
-import { PageHeader } from '@/components';
 import { getLearnTracks, getLessonSummaries } from '@/features/learn';
 import { getProblemDifficultyCounts, getProblems } from '@/features/problems';
 
@@ -26,21 +25,13 @@ export async function ProblemListSection({ searchParams }: ProblemListSectionPro
   }
 
   return (
-    <>
-      <PageHeader
-        size="compact"
-        eyebrow="DSA practice"
-        title="Sharpen your problem-solving skills."
-        description="Not sure where to begin? Just solve the one we picked for you."
-      />
-      <ProblemListView
-        problemPage={problemPage}
-        difficultyCounts={difficultyCounts}
-        filters={filters}
-        hasError={hasError}
-        tracks={tracks}
-        lessons={lessons}
-      />
-    </>
+    <ProblemListView
+      problemPage={problemPage}
+      difficultyCounts={difficultyCounts}
+      filters={filters}
+      hasError={hasError}
+      tracks={tracks}
+      lessons={lessons}
+    />
   );
 }

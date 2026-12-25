@@ -153,7 +153,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
     { href: '/settings/profile', label: 'My Profile & Settings' },
     { href: '/learn', label: 'My Learning' },
     { href: '/practice', label: 'Practice' },
-    { href: '/submissions', label: 'My Submissions' },
+    { href: '/practice?tab=submissions', label: 'My Submissions' },
     { href: '/events', label: 'Events' },
     ...(canManageContent
       ? [
