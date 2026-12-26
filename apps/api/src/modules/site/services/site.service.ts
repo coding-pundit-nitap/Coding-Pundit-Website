@@ -8,7 +8,12 @@ import {
 import { createAuditLog } from '@/modules/audit/services/audit.service';
 
 import { DEFAULT_SITE_SETTINGS } from '../constants/site-settings.constants';
-import { countSiteStats, findSiteSettings, upsertSiteSetting, withSiteTransaction } from '../repositories/site.repository';
+import {
+  countSiteStats,
+  findSiteSettings,
+  upsertSiteSetting,
+  withSiteTransaction,
+} from '../repositories/site.repository';
 
 export async function getSiteSettings() {
   const values: Record<string, unknown> = { ...DEFAULT_SITE_SETTINGS };
@@ -17,20 +22,33 @@ export async function getSiteSettings() {
     const keyResult = siteSettingKeySchema.safeParse(setting.key);
     if (!keyResult.success) continue;
     const key = keyResult.data;
-    values[key] = siteSettingSchemas[key].parse(setting.value);
+    const valueResult = siteSettingSchemas[key].safeParse(setting.value);
+    if (valueResult.success) values[key] = valueResult.data;
   }
 
   return siteSettingsSchema.parse(values);
 }
 
-export async function updateSiteSetting(key: SiteSettingKey, value: unknown, actorId: string, ipAddress?: string) {
+export async function updateSiteSetting(
+  key: SiteSettingKey,
+  value: unknown,
+  actorId: string,
+  ipAddress?: string,
+) {
   const parsedValue = siteSettingSchemas[key].parse(value);
 
   return withSiteTransaction(async (tx) => {
     const updated = await upsertSiteSetting(key, parsedValue, tx);
 
     await createAuditLog(
-      { actorId, action: 'site_setting.updated', targetType: 'site_setting', targetId: key, metadata: { key }, ipAddress },
+      {
+        actorId,
+        action: 'site_setting.updated',
+        targetType: 'site_setting',
+        targetId: key,
+        metadata: { key },
+        ipAddress,
+      },
       tx,
     );
 

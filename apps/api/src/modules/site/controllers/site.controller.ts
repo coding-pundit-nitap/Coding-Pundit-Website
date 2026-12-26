@@ -12,7 +12,7 @@ export async function siteController(app: FastifyInstance): Promise<void> {
   app.get('/site-settings', async () => ok(await getSiteSettings()));
 
   app.patch('/site-settings/:key', async (request) => {
-    const actor = await requirePermission(request, PERMISSIONS.CONTENT_WRITE);
+    const actor = await requirePermission(request, PERMISSIONS.CONTENT_PUBLISH);
     const { key } = siteSettingParamsSchema.parse(request.params);
     const input = siteSettingUpdateSchema.parse(request.body);
 

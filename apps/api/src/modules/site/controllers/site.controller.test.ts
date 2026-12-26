@@ -17,7 +17,13 @@ vi.mock('@/lib/auth/authorization', () => ({
   }),
 }));
 vi.mock('../services/site.service', () => ({
-  getSiteSettings: vi.fn(async () => ({ projects: 0, film: {}, social: {}, contactEmail: 'codingclub@nitap.ac.in', contributorOfMonth: null })),
+  getSiteSettings: vi.fn(async () => ({
+    projects: 0,
+    film: {},
+    social: {},
+    contactEmail: 'codingclub@nitap.ac.in',
+    contributorOfMonth: null,
+  })),
   getSiteStats: vi.fn(async () => ({ members: 4, problemsSolved: 8, events: 2, projects: 0 })),
   updateSiteSetting: vi.fn(async (key: keyof typeof siteSettingSchemas, value: unknown) => ({
     key,
@@ -49,17 +55,52 @@ describe('site routes', () => {
   it('rejects setting changes when logged out or without permission', async () => {
     const instance = await build();
     mocks.mode = 'anonymous';
-    expect((await instance.inject({ method: 'PATCH', url: '/site-settings/projects', payload: { value: 2 } })).statusCode).toBe(401);
+    expect(
+      (
+        await instance.inject({
+          method: 'PATCH',
+          url: '/site-settings/projects',
+          payload: { value: 2 },
+        })
+      ).statusCode,
+    ).toBe(401);
     mocks.mode = 'forbidden';
-    expect((await instance.inject({ method: 'PATCH', url: '/site-settings/projects', payload: { value: 2 } })).statusCode).toBe(403);
+    expect(
+      (
+        await instance.inject({
+          method: 'PATCH',
+          url: '/site-settings/projects',
+          payload: { value: 2 },
+        })
+      ).statusCode,
+    ).toBe(403);
     await instance.close();
   });
 
   it('rejects invalid setting input and accepts a valid update', async () => {
     const instance = await build();
-    expect((await instance.inject({ method: 'PATCH', url: '/site-settings/projects', payload: {} })).statusCode).toBe(422);
-    expect((await instance.inject({ method: 'PATCH', url: '/site-settings/projects', payload: { value: -1 } })).statusCode).toBe(422);
-    expect((await instance.inject({ method: 'PATCH', url: '/site-settings/projects', payload: { value: 5 } })).statusCode).toBe(200);
+    expect(
+      (await instance.inject({ method: 'PATCH', url: '/site-settings/projects', payload: {} }))
+        .statusCode,
+    ).toBe(422);
+    expect(
+      (
+        await instance.inject({
+          method: 'PATCH',
+          url: '/site-settings/projects',
+          payload: { value: -1 },
+        })
+      ).statusCode,
+    ).toBe(422);
+    expect(
+      (
+        await instance.inject({
+          method: 'PATCH',
+          url: '/site-settings/projects',
+          payload: { value: 5 },
+        })
+      ).statusCode,
+    ).toBe(200);
     await instance.close();
   });
 });

@@ -4,7 +4,7 @@ import { webUrlSchema } from '../../common/schemas/web-url.schema';
 import { INSTITUTE_EMAIL_DOMAIN } from '../../auth/constants/auth.constants';
 
 const siteLinkSchema = z
-  .union([webUrlSchema, z.string().regex(/^\/(?!\/).+/)])
+  .union([webUrlSchema, z.string().regex(/^\/(?!\/)[^\\\s]+$/)])
   .transform((value) => value.trim());
 
 export const projectCountSettingSchema = z.number().int().nonnegative();
@@ -25,11 +25,13 @@ export const socialLinksSettingSchema = z.object({
 export const contactEmailSettingSchema = z
   .email()
   .refine((email) => email.toLowerCase().endsWith(`@${INSTITUTE_EMAIL_DOMAIN}`));
-export const contributorOfMonthSettingSchema = z.object({
-  fullName: z.string().trim().min(1).max(120),
-  title: z.string().trim().min(1).max(120),
-  avatarUrl: siteLinkSchema.nullable(),
-}).nullable();
+export const contributorOfMonthSettingSchema = z
+  .object({
+    fullName: z.string().trim().min(1).max(120),
+    title: z.string().trim().min(1).max(120),
+    avatarUrl: siteLinkSchema.nullable(),
+  })
+  .nullable();
 
 export const siteSettingSchemas = {
   projects: projectCountSettingSchema,
@@ -39,9 +41,17 @@ export const siteSettingSchemas = {
   contributorOfMonth: contributorOfMonthSettingSchema,
 } as const;
 
-export const siteSettingKeySchema = z.enum(['projects', 'film', 'social', 'contactEmail', 'contributorOfMonth']);
+export const siteSettingKeySchema = z.enum([
+  'projects',
+  'film',
+  'social',
+  'contactEmail',
+  'contributorOfMonth',
+]);
 export const siteSettingParamsSchema = z.object({ key: siteSettingKeySchema });
-export const siteSettingUpdateSchema = z.object({ value: z.unknown() }).refine(({ value }) => value !== undefined);
+export const siteSettingUpdateSchema = z
+  .object({ value: z.unknown() })
+  .refine(({ value }) => value !== undefined);
 export const siteSettingsSchema = z.object({
   projects: projectCountSettingSchema,
   film: filmSettingSchema,

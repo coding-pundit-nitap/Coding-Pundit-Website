@@ -1,7 +1,11 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { ZodError } from 'zod';
 
-import { countSiteStats, findSiteSettings, upsertSiteSetting } from '../repositories/site.repository';
+import {
+  countSiteStats,
+  findSiteSettings,
+  upsertSiteSetting,
+} from '../repositories/site.repository';
 import { getSiteSettings, getSiteStats, updateSiteSetting } from './site.service';
 
 vi.mock('../repositories/site.repository', () => ({
@@ -25,7 +29,12 @@ describe('site service', () => {
   it('returns real counts and project count for the home strip', async () => {
     vi.mocked(countSiteStats).mockResolvedValue({ members: 20, problemsSolved: 81, events: 4 });
     vi.mocked(findSiteSettings).mockResolvedValue([{ key: 'projects', value: 7 }]);
-    await expect(getSiteStats()).resolves.toEqual({ members: 20, problemsSolved: 81, events: 4, projects: 7 });
+    await expect(getSiteStats()).resolves.toEqual({
+      members: 20,
+      problemsSolved: 81,
+      events: 4,
+      projects: 7,
+    });
   });
 
   it('refuses invalid setting values before writing', async () => {

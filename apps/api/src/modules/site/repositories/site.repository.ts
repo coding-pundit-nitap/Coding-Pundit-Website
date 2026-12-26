@@ -9,7 +9,11 @@ export async function findSiteSettings() {
   return prisma.siteSetting.findMany({ select: { key: true, value: true } });
 }
 
-export async function upsertSiteSetting(key: SiteSettingKey, value: unknown, db: SiteDbClient = prisma) {
+export async function upsertSiteSetting(
+  key: SiteSettingKey,
+  value: unknown,
+  db: SiteDbClient = prisma,
+) {
   return db.siteSetting.upsert({
     where: { key },
     create: { key, value: JSON.parse(JSON.stringify(value)) },
