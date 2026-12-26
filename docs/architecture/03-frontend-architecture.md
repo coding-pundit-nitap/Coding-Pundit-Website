@@ -138,7 +138,6 @@ apps/web/
     │
     └── types/                          APP-WIDE TYPES ONLY
         ├── navigation.types.ts
-        ├── site.types.ts
         └── index.ts
 ```
 

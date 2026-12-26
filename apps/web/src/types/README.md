@@ -5,7 +5,6 @@ Types that genuinely span the whole app, split by subject:
 ```
 types/
   navigation.types.ts
-  site.types.ts
   index.ts
 ```
 
