@@ -3,6 +3,7 @@ import type { z } from 'zod';
 import type {
   dailyChallengeResponseSchema,
   dailyChallengeSchema,
+  scheduleDailyChallengeSchema,
   streakDaySchema,
   streakResponseSchema,
   streakSchema,
@@ -19,3 +20,5 @@ export type StreakResponse = z.infer<typeof streakResponseSchema>;
 
 export type TopSolver = z.infer<typeof topSolverSchema>;
 export type TopSolversResponse = z.infer<typeof topSolversResponseSchema>;
+
+export type ScheduleDailyChallengeInput = z.infer<typeof scheduleDailyChallengeSchema>;
