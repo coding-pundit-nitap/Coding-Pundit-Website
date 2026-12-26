@@ -15,6 +15,11 @@ import {
 import type { ExecutionResult } from '@pundit/contracts/judge';
 import type { SubmissionExecutionResponse } from '@pundit/contracts';
 
+import { DailyChallengeBanner } from './DailyChallengeBanner';
+import { DailyChallengeSuccess } from './DailyChallengeSuccess';
+import { Metric } from './Metric';
+import type { ProblemEditorProps } from './ProblemEditor.interface';
+
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
   loading: () => (
@@ -35,13 +40,12 @@ public class Main {
     }
 }`;
 
-interface ProblemEditorProps {
-  problemId: string;
-  timeLimitMs: number;
-  memoryLimitKB: number;
-}
-
-export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: ProblemEditorProps) {
+export function ProblemEditor({
+  problemId,
+  timeLimitMs,
+  memoryLimitKB,
+  dailyChallenge,
+}: ProblemEditorProps) {
   const [sourceCode, setSourceCode] = useState(JAVA_TEMPLATE);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<SubmissionExecutionResponse | null>(null);
@@ -96,6 +100,8 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
 
   return (
     <section className="border-border bg-card mt-10 rounded-2xl border p-4 sm:p-6">
+      {dailyChallenge && <DailyChallengeBanner challenge={dailyChallenge} />}
+
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-foreground text-xl font-semibold">Code Editor</h2>
@@ -212,6 +218,10 @@ export function ProblemEditor({ problemId, timeLimitMs, memoryLimitKB }: Problem
         </div>
       )}
 
+      {dailyChallenge && result?.mode === 'SUBMIT' && result.status === 'accepted' && (
+        <DailyChallengeSuccess />
+      )}
+
       {result && (
         <div className="border-border mt-6 space-y-4 rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -275,15 +285,6 @@ function OutputBlock({ label, value }: { label: string; value: string | null }) 
       <pre className="bg-muted text-muted-foreground min-h-10 overflow-x-auto whitespace-pre-wrap rounded-lg p-3 text-xs">
         {value || 'No output'}
       </pre>
-    </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-muted rounded-lg p-3">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="text-foreground mt-1 text-sm font-semibold">{value}</p>
     </div>
   );
 }
