@@ -43,6 +43,3 @@ export const FILTER_BAR_STATUS_OPTIONS = [
   { value: 'upcoming', label: 'Upcoming' },
   { value: 'past', label: 'Past' },
 ] as const;
-
-export const FILTER_BAR_FIELD_CLASSES =
-  'border-border bg-muted/30 text-foreground focus:border-primary focus:ring-primary/20 h-11 w-full rounded-xl border px-4 text-sm outline-none transition focus:ring-2';
