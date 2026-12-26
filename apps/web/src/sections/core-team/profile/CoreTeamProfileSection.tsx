@@ -22,7 +22,7 @@ export function CoreTeamProfileSection({ member }: CoreTeamProfileSectionProps) 
   return (
     <ContentColumn className="max-w-3xl py-16 sm:py-24">
       <Link
-        href="/about#core-team"
+        href="/core-team"
         className="text-muted-foreground hover:text-primary group mb-10 inline-flex items-center gap-2 text-sm transition-colors"
       >
         <ArrowLeft className="size-4 transition-transform group-hover:-translate-x-0.5" />

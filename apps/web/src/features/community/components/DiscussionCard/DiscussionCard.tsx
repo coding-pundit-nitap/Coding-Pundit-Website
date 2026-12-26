@@ -48,7 +48,7 @@ export function DiscussionCard({
         </div>
         <h2 className="text-foreground mt-4 font-semibold leading-snug tracking-tight">{title}</h2>
         <p className="text-muted-foreground mt-2 text-sm leading-6">{excerpt}</p>
-        <div className="mt-4 flex flex-wrap gap-2">
+        <div className="mb-5 mt-4 flex flex-wrap gap-2">
           <Badge variant="secondary" className="gap-1.5 [&_svg]:size-3.5">
             {icon}
             {categoryName}
@@ -59,7 +59,7 @@ export function DiscussionCard({
             </Badge>
           ))}
         </div>
-        <div className="text-muted-foreground border-border mt-5 flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-4 text-sm">
+        <div className="text-muted-foreground border-border mt-auto flex flex-wrap items-center gap-x-5 gap-y-3 border-t pt-4 text-sm">
           <span className="inline-flex items-center gap-1.5">
             <ThumbsUp className="size-4" />
             {votes}{' '}

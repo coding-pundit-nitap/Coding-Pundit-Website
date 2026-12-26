@@ -3,7 +3,7 @@ import Link from 'next/link';
 
 import { Badge, buttonVariants } from '@pundit/ui';
 
-import { ContentColumn, PageHeader } from '@/components';
+import { ContentColumn, PageHeader, SectionHeader } from '@/components';
 import { getCommunityTiles } from '@/features/community';
 
 import {
@@ -54,13 +54,11 @@ export async function CommunityLandingSection() {
       </PageHeader>
 
       <ContentColumn className="py-16 sm:py-20">
-        <div className="mb-10 max-w-2xl">
-          <p className="text-primary mb-3 text-sm font-semibold uppercase tracking-wider">
-            {COMMUNITY_TILES_EYEBROW}
-          </p>
-          <h2 className="text-3xl font-bold tracking-tight sm:text-4xl">{COMMUNITY_TILES_TITLE}</h2>
-          <p className="text-muted-foreground mt-4 leading-7">{COMMUNITY_TILES_DESCRIPTION}</p>
-        </div>
+        <SectionHeader
+          eyebrow={COMMUNITY_TILES_EYEBROW}
+          title={COMMUNITY_TILES_TITLE}
+          description={COMMUNITY_TILES_DESCRIPTION}
+        />
 
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {communityTiles.map((tile) => {

@@ -18,9 +18,6 @@ import { ExploreTileVisual } from './ExploreTileVisual';
 
 export async function ExploreClubSection() {
   const members = await getCoreTeamMembers();
-  const memberInitials = members
-    .slice(0, EXPLORE_CLUB_AVATAR_LIMIT)
-    .map((member) => member.initials);
 
   return (
     <section id="explore-club" className="border-border bg-muted/60 border-t py-16 sm:py-24">
@@ -68,7 +65,7 @@ export async function ExploreClubSection() {
                 >
                   <ExploreTileVisual
                     kind={visual}
-                    memberInitials={memberInitials}
+                    members={members.slice(0, EXPLORE_CLUB_AVATAR_LIMIT)}
                     memberCount={members.length}
                   />
                 </div>

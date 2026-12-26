@@ -4,6 +4,7 @@ import { CoreTeamMemberCard, getCoreTeamMembers } from '@/features/core-team';
 import {
   CORE_TEAM_MEMBERS_DESCRIPTION,
   CORE_TEAM_MEMBERS_EYEBROW,
+  CORE_TEAM_MEMBERS_LIST_HEADING,
   CORE_TEAM_MEMBERS_TITLE,
 } from './CoreTeamMembersSection.constants';
 
@@ -13,11 +14,13 @@ export async function CoreTeamMembersSection() {
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow={CORE_TEAM_MEMBERS_EYEBROW}
         title={CORE_TEAM_MEMBERS_TITLE}
         description={CORE_TEAM_MEMBERS_DESCRIPTION}
       />
-      <ContentColumn className="py-16">
+      <ContentColumn className="py-10 sm:py-12">
+        <h2 className="sr-only">{CORE_TEAM_MEMBERS_LIST_HEADING}</h2>
         <div className="grid grid-cols-2 gap-4 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
           {members.map((member) => (
             <div key={member.slug} className="reveal">

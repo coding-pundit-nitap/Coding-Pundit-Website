@@ -8,6 +8,7 @@ import { ContentColumn } from '@/components';
 import {
   JOIN_DESCRIPTION,
   JOIN_LINK_LABEL,
+  JOIN_MEMBER_LINK_LABEL,
   JOIN_TITLE,
   JOIN_TITLE_ACCENT,
 } from './JoinSection.constants';
@@ -33,9 +34,22 @@ export function JoinSection() {
 
           <Link
             href="/signup"
-            className={cn(buttonVariants({ variant: 'light', size: 'lg' }), 'group w-fit')}
+            className={cn(
+              buttonVariants({ variant: 'light', size: 'lg' }),
+              'signed-in:hidden group w-fit',
+            )}
           >
             {JOIN_LINK_LABEL}
+            <ArrowRight className="transition-transform group-hover:translate-x-1" />
+          </Link>
+          <Link
+            href="/community"
+            className={cn(
+              buttonVariants({ variant: 'light', size: 'lg' }),
+              'signed-in:inline-flex group hidden w-fit',
+            )}
+          >
+            {JOIN_MEMBER_LINK_LABEL}
             <ArrowRight className="transition-transform group-hover:translate-x-1" />
           </Link>
         </div>

@@ -5,7 +5,7 @@ import {
 } from './ExploreClubSection.constants';
 import type { ExploreTileVisualProps } from './ExploreClubSection.interface';
 
-export function ExploreTileVisual({ kind, memberInitials, memberCount }: ExploreTileVisualProps) {
+export function ExploreTileVisual({ kind, members, memberCount }: ExploreTileVisualProps) {
   if (kind === 'projects') {
     return (
       <svg
@@ -90,12 +90,12 @@ export function ExploreTileVisual({ kind, memberInitials, memberCount }: Explore
   }
 
   if (kind === 'community') {
-    const remaining = memberCount - memberInitials.length;
+    const remaining = memberCount - members.length;
     return (
       <div aria-hidden="true" className="flex items-center">
-        {memberInitials.map((initials) => (
+        {members.map(({ slug, initials }) => (
           <span
-            key={initials}
+            key={slug}
             className="border-card from-primary to-primary/70 text-primary-foreground -ml-2.5 flex size-10 items-center justify-center rounded-full border-2 bg-gradient-to-br text-xs font-semibold transition-[margin] duration-500 first:ml-0 group-hover/tile:-ml-1 group-hover/tile:first:ml-0"
           >
             {initials}

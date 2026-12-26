@@ -13,6 +13,8 @@ import {
 } from './TestimonialsSection.constants';
 
 export function TestimonialsSection() {
+  if (TESTIMONIALS.length === 0) return null;
+
   return (
     <section className="relative overflow-hidden py-24 sm:py-28">
       <div className="bg-primary/10 pointer-events-none absolute -left-24 top-16 -z-10 size-72 rounded-full blur-3xl" />
@@ -28,7 +30,7 @@ export function TestimonialsSection() {
         <div className="grid gap-5 md:grid-cols-3">
           {TESTIMONIALS.map((item) => (
             <Card
-              key={item.role}
+              key={item.quote}
               className="reveal group relative p-6 transition-all duration-500 hover:-translate-y-2 hover:shadow-xl sm:p-7"
             >
               <div className="mb-6 flex items-start justify-between">

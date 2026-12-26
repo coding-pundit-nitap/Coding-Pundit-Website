@@ -13,7 +13,10 @@ export async function generateMetadata({
   params,
 }: PageProps<'/core-team/[slug]'>): Promise<Metadata> {
   const member = await getCoreTeamMemberBySlug((await params).slug);
-  return { title: member?.name };
+
+  return member
+    ? { title: member.name, description: `${member.designation} at Coding Pundit.` }
+    : { title: 'Member not found' };
 }
 
 export default async function CoreTeamProfilePage({ params }: PageProps<'/core-team/[slug]'>) {

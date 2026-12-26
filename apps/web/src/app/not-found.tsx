@@ -1,9 +1,14 @@
 import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
 import Link from 'next/link';
 
 import { buttonVariants, cn } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
+
+export const metadata: Metadata = {
+  title: 'Page not found',
+};
 
 export default function NotFound() {
   return (
