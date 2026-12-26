@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 
 import { resetPasswordSchema } from '@pundit/contracts/auth';
-import { Button, buttonVariants, Input } from '@pundit/ui';
+import { Button, buttonVariants } from '@pundit/ui';
 
 import { ApiRequestError } from '@/lib/api';
 
@@ -19,6 +19,7 @@ import { toFieldErrors } from '../../lib/to-field-errors';
 import type { FieldErrors } from '../../types/field-errors.types';
 import { AuthNotice } from '../AuthNotice';
 import { FormField } from '../FormField';
+import { PasswordInput } from '../PasswordInput';
 
 export function ResetPasswordForm() {
   const router = useRouter();
@@ -84,10 +85,9 @@ export function ResetPasswordForm() {
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-5">
       <FormField id="password" label="New password" error={errors.password}>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="new-password"
           placeholder="Enter new password"
           required
@@ -97,10 +97,9 @@ export function ResetPasswordForm() {
       </FormField>
 
       <FormField id="confirmPassword" label="Confirm password" error={errors.confirmPassword}>
-        <Input
+        <PasswordInput
           id="confirmPassword"
           name="confirmPassword"
-          type="password"
           autoComplete="new-password"
           placeholder="Type it again"
           required

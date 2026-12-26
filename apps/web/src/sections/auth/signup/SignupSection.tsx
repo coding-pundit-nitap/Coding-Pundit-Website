@@ -1,6 +1,6 @@
 import Link from 'next/link';
 
-import { GoogleAuthButton, SignupForm } from '@/features/auth';
+import { GoogleAuthButton, MemberRedirect, SignupForm } from '@/features/auth';
 
 import {
   SIGNUP_DESCRIPTION,
@@ -12,6 +12,7 @@ import {
 export function SignupSection() {
   return (
     <section>
+      <MemberRedirect />
       <h1 className="text-foreground text-3xl font-semibold tracking-tight">{SIGNUP_TITLE}</h1>
       <p className="text-muted-foreground mt-2">{SIGNUP_DESCRIPTION}</p>
       <div className="mt-8">

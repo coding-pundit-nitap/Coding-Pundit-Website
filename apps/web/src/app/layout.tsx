@@ -2,9 +2,15 @@ import type { Metadata } from 'next';
 import { Geist, Geist_Mono, Space_Grotesk } from 'next/font/google';
 import type { ReactNode } from 'react';
 
-import { InlineScript, PRELOADER_SCRIPT, SiteFooter } from '@/components';
+import {
+  InlineScript,
+  MAIN_CONTENT_ID,
+  PRELOADER_SCRIPT,
+  SiteFooter,
+  SkipLink,
+} from '@/components';
 import { siteConfig } from '@/config';
-import { AuthAwareSiteHeader } from '@/features/auth';
+import { AuthAwareSiteHeader, SIGNED_IN_SCRIPT } from '@/features/auth';
 import { SiteSearch } from '@/features/search';
 import { env } from '@/lib/env';
 
@@ -23,7 +29,6 @@ export const metadata: Metadata = {
   description: siteConfig.description,
   openGraph: {
     siteName: siteConfig.name,
-    description: siteConfig.description,
     type: 'website',
   },
 };
@@ -42,10 +47,14 @@ export default function RootLayout({ children }: RootLayoutProps) {
     >
       <head>
         <InlineScript html={PRELOADER_SCRIPT} />
+        <InlineScript html={SIGNED_IN_SCRIPT} />
       </head>
       <body className="flex min-h-screen flex-col">
+        <SkipLink />
         <AuthAwareSiteHeader search={<SiteSearch />} />
-        <main className="flex-1">{children}</main>
+        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
+          {children}
+        </main>
         <SiteFooter />
       </body>
     </html>
