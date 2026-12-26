@@ -32,29 +32,24 @@ export function PracticeStats({ session }: PracticeStatsProps) {
 
       <dl className="grid gap-3 sm:grid-cols-3">
         {getPracticeStatItems(stats).map(({ label, value, detail, icon: Icon }) => (
-          <div
-            key={label}
-            className="border-border bg-card rounded-card flex flex-col justify-between gap-3 border p-5"
-          >
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-muted-foreground text-sm font-medium">{label}</dt>
+          <div key={label} className="border-border bg-card rounded-card flex flex-col border p-5">
+            <dt className="text-muted-foreground mb-3 flex items-center justify-between gap-2 text-sm font-medium">
+              {label}
               <Icon aria-hidden="true" className="text-primary size-4 shrink-0" />
-            </div>
-            <div>
-              <dd className="font-display text-foreground text-2xl font-semibold tabular-nums sm:text-3xl">
-                {isLoading ? (
-                  <span
-                    aria-hidden="true"
-                    className="bg-muted inline-block h-8 w-14 rounded-md motion-safe:animate-pulse"
-                  />
-                ) : (
-                  value
-                )}
-              </dd>
-              <p className={cn('text-muted-foreground mt-1 text-xs', isLoading && 'invisible')}>
-                {detail}
-              </p>
-            </div>
+            </dt>
+            <dd className="font-display text-foreground mt-auto text-2xl font-semibold tabular-nums sm:text-3xl">
+              {isLoading ? (
+                <span
+                  aria-hidden="true"
+                  className="bg-muted inline-block h-8 w-14 rounded-md motion-safe:animate-pulse"
+                />
+              ) : (
+                value
+              )}
+            </dd>
+            <dd className={cn('text-muted-foreground mt-1 text-xs', isLoading && 'invisible')}>
+              {detail}
+            </dd>
           </div>
         ))}
       </dl>

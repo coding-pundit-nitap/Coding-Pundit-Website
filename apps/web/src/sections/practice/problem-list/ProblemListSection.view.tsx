@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { ArrowRight, Code2, Search } from 'lucide-react';
 import { useEffect, useState } from 'react';
 
-import { buttonVariants, cn, EmptyState, Input } from '@pundit/ui';
+import { buttonVariants, cn, EmptyState, Input, Select } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
 import {
@@ -19,7 +19,7 @@ import type { ProblemTopic } from '@/features/problems';
 import { NextProblemCard } from './NextProblemCard';
 import { PracticeContinueLearning } from './PracticeContinueLearning';
 import { PracticeStats } from './PracticeStats';
-import { EMPTY_PROBLEM_PAGE, PROBLEM_LIST_SELECT_CLASSES } from './ProblemListSection.constants';
+import { EMPTY_PROBLEM_PAGE } from './ProblemListSection.constants';
 import type { ProblemListViewProps } from './ProblemListSection.interface';
 import { useBookmarks } from './use-bookmarks';
 import { usePracticeProgress } from './use-practice-progress';
@@ -102,7 +102,11 @@ export function ProblemListView({
       )}
 
       <div className="space-y-4">
-        <div role="group" aria-label="Filter by difficulty" className="flex flex-wrap gap-2">
+        <div
+          role="group"
+          aria-label="Filter by difficulty"
+          className="flex flex-wrap gap-1.5 sm:gap-2"
+        >
           {FILTERS.map((item) => {
             const isActive = (activeFilters.difficulty ?? 'ALL') === item;
 
@@ -115,6 +119,7 @@ export function ProblemListView({
                 className={buttonVariants({
                   variant: isActive ? 'primary' : 'outline',
                   size: 'sm',
+                  className: 'max-sm:px-3',
                 })}
               >
                 {item === 'ALL' ? 'All' : DIFFICULTY_LABELS[item]}
@@ -138,11 +143,10 @@ export function ProblemListView({
             />
           </div>
 
-          <select
+          <Select
             value={activeFilters.tag ?? ''}
             onChange={(event) => applyFilters({ tag: event.target.value || undefined })}
             aria-label="Filter by topic"
-            className={PROBLEM_LIST_SELECT_CLASSES}
           >
             <option value="">All topics</option>
             {topics.map((topic) => (
@@ -150,10 +154,10 @@ export function ProblemListView({
                 {topic.name} ({topic.count})
               </option>
             ))}
-          </select>
+          </Select>
 
           {session === 'member' && (
-            <select
+            <Select
               value={activeFilters.progress ?? ''}
               onChange={(event) =>
                 applyFilters({
@@ -164,12 +168,11 @@ export function ProblemListView({
                 })
               }
               aria-label="Filter by solving status"
-              className={PROBLEM_LIST_SELECT_CLASSES}
             >
               <option value="">Solved and unsolved</option>
               <option value="SOLVED">Solved</option>
               <option value="UNSOLVED">Unsolved</option>
-            </select>
+            </Select>
           )}
         </div>
 

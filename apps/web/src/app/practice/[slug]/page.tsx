@@ -43,9 +43,10 @@ export default async function ProblemDetailPage({ params }: ProblemDetailPagePro
         Back to practice
       </Link>
 
-      <div className="grid items-start gap-6 lg:grid-cols-2 [&>section]:mt-0">
+      <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-2 [&>section]:mt-0">
         <ProblemStatementSection problem={problem} />
         <ProblemEditor
+          key={problem.id}
           problemId={problem.id}
           timeLimitMs={problem.timeLimitMs}
           memoryLimitKB={problem.memoryLimitKB}
