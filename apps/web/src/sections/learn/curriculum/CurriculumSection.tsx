@@ -7,6 +7,7 @@ import { ContentColumn, PageHeader } from '@/components';
 import { getLessonSummaries, LessonStatus } from '@/features/learn';
 
 import type { CurriculumSectionProps } from './CurriculumSection.interface';
+import { formatModuleNumber } from './format-module-number';
 
 export async function CurriculumSection({ track }: CurriculumSectionProps) {
   const summaries = await getLessonSummaries();
@@ -36,14 +37,14 @@ export async function CurriculumSection({ track }: CurriculumSectionProps) {
 
         {lessons.length > 0 ? (
           <ol className="space-y-4">
-            {lessons.map(({ module, lesson }) => (
-              <li key={module.number}>
+            {lessons.map(({ module, lesson }, index) => (
+              <li key={module.title}>
                 <Link
                   href={lesson.href}
                   className="border-border bg-card hover:border-primary/50 rounded-card focus-visible:outline-primary group flex items-center gap-5 border p-5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-4 sm:p-6"
                 >
                   <span className="bg-primary/10 text-primary font-display flex size-12 shrink-0 items-center justify-center rounded-xl font-semibold">
-                    {module.number}
+                    {formatModuleNumber(index)}
                   </span>
                   <div className="min-w-0 flex-1">
                     <h2 className="text-lg font-semibold tracking-tight">{module.title}</h2>
@@ -80,9 +81,11 @@ export async function CurriculumSection({ track }: CurriculumSectionProps) {
           <section className="mt-12">
             <h2 className="text-muted-foreground text-sm font-medium">Coming soon</h2>
             <ul className="divide-border mt-2 divide-y">
-              {upcoming.map((module) => (
-                <li key={module.number} className="flex gap-5 py-4">
-                  <span className="text-muted-foreground font-mono text-sm">{module.number}</span>
+              {upcoming.map((module, index) => (
+                <li key={module.title} className="flex gap-5 py-4">
+                  <span className="text-muted-foreground font-mono text-sm">
+                    {formatModuleNumber(lessons.length + index)}
+                  </span>
                   <div>
                     <h3 className="font-medium">{module.title}</h3>
                     <p className="text-muted-foreground mt-0.5 text-sm">

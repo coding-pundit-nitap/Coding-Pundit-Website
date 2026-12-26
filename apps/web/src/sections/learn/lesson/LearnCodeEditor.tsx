@@ -3,9 +3,19 @@
 import dynamic from 'next/dynamic';
 import { useRef, useState } from 'react';
 
-import { runCode } from '@/features/problems';
-
 import type { ExecutionResult } from '@pundit/contracts/judge';
+import { Button } from '@pundit/ui';
+
+import { SignInPrompt } from '@/features/auth';
+import {
+  describeApiError,
+  RUN_SIGN_IN_DESCRIPTION,
+  RUN_SIGN_IN_TITLE,
+  runCode,
+  RunResult,
+  useCodeDraft,
+} from '@/features/problems';
+import { ApiRequestError } from '@/lib/api';
 
 import type { LearnCodeEditorProps } from './LessonSection.interface';
 import { useNearViewport } from './use-near-viewport';
@@ -18,46 +28,46 @@ const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
 function EditorPlaceholder() {
   return (
     <div className="bg-muted text-muted-foreground flex h-[420px] items-center justify-center text-sm">
-      Loading code editor...
+      Loading code editor…
     </div>
   );
 }
 
-export function LearnCodeEditor({ starterCode }: LearnCodeEditorProps) {
+export function LearnCodeEditor({ lessonSlug, starterCode }: LearnCodeEditorProps) {
   const editorRef = useRef<HTMLDivElement>(null);
   const isNear = useNearViewport(editorRef);
-  const [sourceCode, setSourceCode] = useState(starterCode);
+  const { code, changeCode, isChanged } = useCodeDraft(lessonSlug, starterCode);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<ExecutionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [needsSignIn, setNeedsSignIn] = useState(false);
   const [isRunning, setIsRunning] = useState(false);
 
   async function handleRun() {
     setIsRunning(true);
     setError(null);
+    setNeedsSignIn(false);
     setResult(null);
 
     try {
-      const response = await runCode({
-        language: 'java',
-        mode: 'run',
-        sourceCode,
-        stdin,
-      });
-
-      setResult(response);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Code execution failed. Please try again.');
+      setResult(await runCode({ language: 'java', mode: 'run', sourceCode: code, stdin }));
+    } catch (runError) {
+      if (runError instanceof ApiRequestError && runError.status === 401) {
+        setNeedsSignIn(true);
+      } else {
+        setError(describeApiError(runError, 'Your code could not run. Please try again.'));
+      }
     } finally {
       setIsRunning(false);
     }
   }
 
   function handleReset() {
-    setSourceCode(starterCode);
+    changeCode(starterCode);
     setStdin('');
     setResult(null);
     setError(null);
+    setNeedsSignIn(false);
   }
 
   return (
@@ -81,7 +91,8 @@ export function LearnCodeEditor({ starterCode }: LearnCodeEditorProps) {
           <button
             type="button"
             onClick={handleReset}
-            className="text-muted-foreground hover:text-foreground text-sm"
+            disabled={!isChanged}
+            className="text-muted-foreground hover:text-foreground cursor-pointer text-sm transition-colors disabled:invisible"
           >
             Reset
           </button>
@@ -92,8 +103,8 @@ export function LearnCodeEditor({ starterCode }: LearnCodeEditorProps) {
             height="420px"
             language="java"
             theme="vs-dark"
-            value={sourceCode}
-            onChange={(value) => setSourceCode(value ?? '')}
+            value={code}
+            onChange={(value) => changeCode(value ?? '')}
             options={{
               minimap: { enabled: false },
               fontSize: 14,
@@ -123,85 +134,18 @@ export function LearnCodeEditor({ starterCode }: LearnCodeEditorProps) {
         />
       </details>
 
-      <button
-        type="button"
-        onClick={handleRun}
-        disabled={isRunning || !sourceCode.trim()}
-        className="bg-primary text-primary-foreground rounded-lg px-6 py-2.5 text-sm font-semibold transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-      >
-        {isRunning ? 'Running...' : 'Run code'}
-      </button>
+      <Button onClick={handleRun} disabled={isRunning || !code.trim()}>
+        {isRunning ? 'Running…' : 'Run code'}
+      </Button>
 
-      <div className="border-border bg-background space-y-3 rounded-xl border p-4">
-        <h3 className="font-semibold">Execution Result</h3>
-
-        {isRunning && (
-          <p className="text-muted-foreground text-sm">Executing your Java program...</p>
-        )}
-
+      <div role="status" className="empty:hidden">
         {error && (
-          <div className="bg-destructive/10 text-destructive rounded-lg p-3 text-sm">{error}</div>
+          <p className="bg-destructive/10 text-destructive rounded-xl p-4 text-sm">{error}</p>
         )}
-
-        {result && (
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-              <span className="font-medium">Status:</span>
-              <span className="bg-muted rounded-md px-2 py-1">
-                {result.status.replaceAll('_', ' ').toUpperCase()}
-              </span>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              <div className="bg-muted rounded-lg p-3">
-                <p className="text-muted-foreground text-xs">Execution Time</p>
-                <p className="mt-1 font-semibold">
-                  {result.executionTimeMs ?? 'N/A'}
-                  {result.executionTimeMs !== null ? ' ms' : ''}
-                </p>
-              </div>
-
-              <div className="bg-muted rounded-lg p-3">
-                <p className="text-muted-foreground text-xs">Memory Used</p>
-                <p className="mt-1 font-semibold">
-                  {result.memoryUsedKB ?? 'N/A'}
-                  {result.memoryUsedKB !== null ? ' KB' : ''}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <p className="mb-2 text-sm font-medium">Output</p>
-              <pre className="bg-muted min-h-16 overflow-x-auto whitespace-pre-wrap rounded-lg p-3 font-mono text-sm">
-                {result.stdout || 'No output produced.'}
-              </pre>
-            </div>
-
-            {result.compileOutput && (
-              <div>
-                <p className="text-destructive mb-2 text-sm font-medium">Compilation Output</p>
-                <pre className="bg-destructive/10 overflow-x-auto whitespace-pre-wrap rounded-lg p-3 font-mono text-sm">
-                  {result.compileOutput}
-                </pre>
-              </div>
-            )}
-
-            {result.stderr && (
-              <div>
-                <p className="text-destructive mb-2 text-sm font-medium">Runtime Error</p>
-                <pre className="bg-destructive/10 overflow-x-auto whitespace-pre-wrap rounded-lg p-3 font-mono text-sm">
-                  {result.stderr}
-                </pre>
-              </div>
-            )}
-          </div>
+        {needsSignIn && (
+          <SignInPrompt title={RUN_SIGN_IN_TITLE} description={RUN_SIGN_IN_DESCRIPTION} />
         )}
-
-        {!result && !error && !isRunning && (
-          <p className="text-muted-foreground text-sm">
-            Your program output will appear here after execution.
-          </p>
-        )}
+        {result && <RunResult result={result} />}
       </div>
     </div>
   );
