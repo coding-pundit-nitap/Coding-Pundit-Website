@@ -20,5 +20,6 @@ if (process.env.NODE_ENV !== 'production') {
 }
 
 export { PrismaClient } from './generated/client/client';
+export { Prisma } from './generated/client/client';
 export * from './generated/client/models';
 export * from './generated/client/enums';

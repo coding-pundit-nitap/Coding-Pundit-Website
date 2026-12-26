@@ -173,6 +173,7 @@ model Problem {
   tags         ProblemTag[]
   bookmarks    UserBookmark[]
   userProgress ProblemProgress[]
+  dailyChallenges DailyChallenge[]
 
   publishedAt DateTime?
   createdAt   DateTime  @default(now())
@@ -363,6 +364,20 @@ model Event {
   @@index([category, status])
   @@index([createdById])
   @@map("events")
+}
+
+model DailyChallenge {
+  id        String   @id @default(uuid()) @db.Uuid
+  date      DateTime @unique @db.Date
+  number    Int      @unique
+  problemId String   @db.Uuid
+  problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Restrict)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([problemId])
+  @@map("daily_challenges")
 }
 
 enum ProblemProgressStatus {
