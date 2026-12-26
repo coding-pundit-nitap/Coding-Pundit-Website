@@ -16,7 +16,7 @@ import { createAuditLog } from '@/modules/audit/services/audit.service';
 
 import {
   BULK_PROBLEM_TRANSACTION_TIMEOUT_MS,
-  PROBLEM_HAS_SUBMISSIONS_MESSAGE,
+  PROBLEM_IN_USE_MESSAGE,
   PROBLEM_SLUG_TAKEN_MESSAGE,
 } from '../constants';
 import {
@@ -46,9 +46,9 @@ function throwSlugTaken(error: unknown): never {
   throw error;
 }
 
-function throwHasSubmissions(error: unknown): never {
+function throwProblemInUse(error: unknown): never {
   if (hasErrorCode(error, DATABASE_ERROR_CODES.FOREIGN_KEY_VIOLATION)) {
-    throw new ConflictError(PROBLEM_HAS_SUBMISSIONS_MESSAGE);
+    throw new ConflictError(PROBLEM_IN_USE_MESSAGE);
   }
 
   throw error;
@@ -201,7 +201,7 @@ export async function deleteProblem(id: string, actorId: string) {
       throw new NotFoundError('Problem');
     }
 
-    await deleteProblemRecord(id, tx).catch(throwHasSubmissions);
+    await deleteProblemRecord(id, tx).catch(throwProblemInUse);
 
     await createAuditLog(
       {

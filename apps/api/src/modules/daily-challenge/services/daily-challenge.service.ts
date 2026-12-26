@@ -7,6 +7,7 @@ import {
   countDailyChallengeSolves,
   createDailyChallengeRecord,
   findDailyChallengeByDate,
+  findPublishedProblem,
   findPublishedProblemsForDailyChallenge,
   updateDailyChallengeProblem,
   withDailyChallengeTransaction,
@@ -38,15 +39,14 @@ function chooseProblem(
   }
 
   const cutoff = new Date(dateKey.getTime() - RECENT_DAYS * DAY_MS);
-  const notRecentlyUsed = problems.filter(
+  const available = problems.filter(
     (problem) => !problem.dailyChallenges.some((challenge) => challenge.date >= cutoff),
   );
 
-  if (notRecentlyUsed.length > 0) {
-    return notRecentlyUsed[Math.floor(Math.random() * notRecentlyUsed.length)];
+  if (available.length > 0) {
+    return available[Math.floor(Math.random() * available.length)];
   }
 
-  // If every published problem was used recently, reuse the least recently assigned one.
   return [...problems].sort((a, b) => {
     const aDate = a.dailyChallenges[0]?.date.getTime() ?? 0;
     const bDate = b.dailyChallenges[0]?.date.getTime() ?? 0;
@@ -59,19 +59,16 @@ export async function getDailyChallenge(now: Date = new Date()) {
 
   const challenge = await withDailyChallengeTransaction(async (tx) => {
     const existing = await findDailyChallengeByDate(dateKey, tx);
-    if (existing) {
-      if (existing.problem.status !== 'PUBLISHED') {
-        throw new NotFoundError('Published daily challenge');
-      }
-      return existing;
-    }
+    if (existing?.problem.status === 'PUBLISHED') return existing;
 
-    const problems = await findPublishedProblemsForDailyChallenge(dateKey, tx);
+    const problems = await findPublishedProblemsForDailyChallenge(tx);
     const selected = chooseProblem(problems, dateKey);
 
     if (!selected) {
       throw new NotFoundError('Published problem');
     }
+
+    if (existing) return updateDailyChallengeProblem(existing.id, selected.id, tx);
 
     return createDailyChallengeRecord(
       {
@@ -115,10 +112,7 @@ export async function scheduleDailyChallenge(
   }
 
   return withDailyChallengeTransaction(async (tx) => {
-    const problem = await tx.problem.findFirst({
-      where: { id: input.problemId, status: 'PUBLISHED' },
-      select: { id: true, title: true },
-    });
+    const problem = await findPublishedProblem(input.problemId, tx);
 
     if (!problem) {
       throw new NotFoundError('Published problem');

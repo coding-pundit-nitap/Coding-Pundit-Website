@@ -21,7 +21,6 @@ export async function withDailyChallengeTransaction<T>(
 ): Promise<T> {
   return prisma.$transaction(
     async (tx) => {
-      // One lock protects both the per-day record and the sequential number.
       await tx.$queryRaw`SELECT 1 FROM pg_advisory_xact_lock(834721, 1)`;
       return callback(tx);
     },
@@ -39,16 +38,19 @@ export function findDailyChallengeByDate(
   });
 }
 
-export async function findPublishedProblemsForDailyChallenge(
-  date: Date,
-  db: DailyChallengeDb = prisma,
-) {
+export function findPublishedProblem(id: string, db: DailyChallengeDb = prisma) {
+  return db.problem.findFirst({
+    where: { id, status: 'PUBLISHED' },
+    select: { id: true, title: true },
+  });
+}
+
+export async function findPublishedProblemsForDailyChallenge(db: DailyChallengeDb = prisma) {
   return db.problem.findMany({
     where: { status: 'PUBLISHED' },
     include: {
       tags: { include: { tag: true } },
       dailyChallenges: {
-        where: { date: { lte: date } },
         select: { date: true },
         orderBy: { date: 'desc' },
       },
@@ -66,7 +68,6 @@ export async function createDailyChallengeRecord(
     select: { id: true, number: true },
   });
 
-  // Shift later dates first to avoid unique-number collisions.
   for (const challenge of laterChallenges) {
     await db.dailyChallenge.update({
       where: { id: challenge.id },

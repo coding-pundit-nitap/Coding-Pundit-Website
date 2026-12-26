@@ -12,7 +12,7 @@ export async function dailyChallengeController(app: FastifyInstance): Promise<vo
   });
 
   app.post('/daily-challenge/admin', async (request) => {
-    const actor = await requirePermission(request, PERMISSIONS.CONTENT_WRITE);
+    const actor = await requirePermission(request, PERMISSIONS.CONTENT_PUBLISH);
     const input = scheduleDailyChallengeSchema.parse(request.body);
 
     return ok(await scheduleDailyChallenge(input, actor.id));

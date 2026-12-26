@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
+import { PERMISSIONS } from '@pundit/contracts';
 import { prisma } from '@pundit/db';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
@@ -12,6 +13,23 @@ describe('Daily Challenge API', () => {
   const password = 'StrongPassword123';
   const userIds: string[] = [];
   const challengeDates: Date[] = [];
+  const roleIds: string[] = [];
+
+  function getDateFromToday(days: number) {
+    const date = getDailyChallengeDateInfo().dateKey;
+    date.setUTCDate(date.getUTCDate() + days);
+
+    return date;
+  }
+
+  function schedule(cookie: string, date: Date, problemId: string) {
+    return app.inject({
+      method: 'POST',
+      url: '/api/v1/daily-challenge/admin',
+      headers: { cookie },
+      payload: { date: date.toISOString().slice(0, 10), problemId },
+    });
+  }
 
   async function createUser(isSuperAdmin = false) {
     const email = `daily-challenge-${randomUUID()}@nitap.ac.in`;
@@ -122,7 +140,10 @@ describe('Daily Challenge API', () => {
       });
     }
 
+    await prisma.role.deleteMany({ where: { id: { in: roleIds } } });
+
     challengeDates.length = 0;
+    roleIds.length = 0;
     userIds.length = 0;
   });
 
@@ -365,5 +386,83 @@ describe('Daily Challenge API', () => {
     });
 
     expect(auditLog).not.toBeNull();
+  });
+
+  it('does not pick a problem that is already scheduled for a coming day', async () => {
+    const admin = await createUser(true);
+    const scheduled = [];
+    challengeDates.push(getDateFromToday(0));
+
+    for (const days of [1, 2, 3, 4]) {
+      const problem = await createPublishedProblem(admin.cookie);
+      const date = getDateFromToday(days);
+      challengeDates.push(date);
+      scheduled.push(problem.slug);
+      expect((await schedule(admin.cookie, date, problem.problemId)).statusCode).toBe(200);
+    }
+
+    await createPublishedProblem(admin.cookie);
+
+    const response = await app.inject({ method: 'GET', url: '/api/v1/daily-challenge' });
+
+    expect(response.statusCode).toBe(200);
+    expect(scheduled).not.toContain(response.json().data.slug);
+  });
+
+  it('picks another problem when the one for today is no longer published', async () => {
+    const admin = await createUser(true);
+    const removed = await createPublishedProblem(admin.cookie);
+    await createPublishedProblem(admin.cookie);
+
+    const today = getDateFromToday(0);
+    challengeDates.push(today);
+
+    const challenge = await prisma.dailyChallenge.create({
+      data: { date: today, number: 100_000, problemId: removed.problemId },
+    });
+    await prisma.problem.update({ where: { id: removed.problemId }, data: { status: 'DRAFT' } });
+
+    const response = await app.inject({ method: 'GET', url: '/api/v1/daily-challenge' });
+
+    expect(response.statusCode).toBe(200);
+    expect(response.json().data.number).toBe(challenge.number);
+    expect(response.json().data.slug).not.toBe(removed.slug);
+  });
+
+  it('rejects scheduling for today or a past date', async () => {
+    const admin = await createUser(true);
+
+    for (const days of [0, -1]) {
+      const response = await schedule(admin.cookie, getDateFromToday(days), randomUUID());
+
+      expect(response.statusCode).toBe(422);
+    }
+  });
+
+  it('rejects scheduling an unpublished problem', async () => {
+    const admin = await createUser(true);
+    const problem = await createPublishedProblem(admin.cookie);
+    await prisma.problem.update({ where: { id: problem.problemId }, data: { status: 'DRAFT' } });
+
+    const response = await schedule(admin.cookie, getDateFromToday(1), problem.problemId);
+
+    expect(response.statusCode).toBe(404);
+  });
+
+  it('rejects scheduling by a member who can write but not publish', async () => {
+    const writer = await createUser();
+    const role = await prisma.role.create({
+      data: {
+        slug: `writer-${randomUUID()}`,
+        name: 'Writer',
+        permissions: { create: { permission: PERMISSIONS.CONTENT_WRITE } },
+        users: { create: { userId: writer.userId } },
+      },
+    });
+    roleIds.push(role.id);
+
+    const response = await schedule(writer.cookie, getDateFromToday(1), randomUUID());
+
+    expect(response.statusCode).toBe(403);
   });
 });
