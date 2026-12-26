@@ -1,10 +1,15 @@
+import type { z } from 'zod';
+
 import type { Permission, Role } from '../../roles/types/role.types';
 import type { BranchCode, StudyYear } from '../../auth/dto/auth.dto';
 import type { ACCOUNT_STATUS } from '../constants/account-status.constants';
+import type { contactDetailsSchema } from '../schemas/contact-details.schema';
 
 export type AccountStatus = (typeof ACCOUNT_STATUS)[keyof typeof ACCOUNT_STATUS];
 
-export interface CurrentUser {
+export type ContactDetails = z.infer<typeof contactDetailsSchema>;
+
+export interface CurrentUser extends Partial<ContactDetails> {
   id: string;
   email: string;
   fullName: string;
