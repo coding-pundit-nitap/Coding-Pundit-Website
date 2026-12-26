@@ -9,4 +9,6 @@ export const JOIN_DESCRIPTION =
 
 export const JOIN_PRIMARY_CTA = 'Join the club';
 
+export const JOIN_MEMBER_CTA = 'Share it in the group';
+
 export const JOIN_SECONDARY_CTA = 'Explore events';

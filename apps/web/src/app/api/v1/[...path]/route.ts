@@ -1,22 +1,12 @@
-import { MAX_BULK_REQUEST_SIZE_BYTES } from '@pundit/contracts';
-
 import { API_VERSION_PREFIX } from '@/lib/api/api-client.constants';
+import {
+  DEFAULT_MAX_REQUEST_BYTES,
+  findProxyEndpoints,
+  FORWARDED_REQUEST_HEADERS,
+} from '@/lib/api-proxy';
 import { env } from '@/lib/env';
 
 export const runtime = 'nodejs';
-
-const AUTH_ENDPOINT_METHODS = new Map<string, readonly string[]>([
-  ['auth/register', ['POST']],
-  ['auth/login', ['POST']],
-  ['auth/refresh', ['POST']],
-  ['auth/me', ['GET']],
-  ['auth/logout', ['POST']],
-  ['auth/forgot-password', ['POST']],
-  ['auth/reset-password', ['POST']],
-]);
-
-const MAX_REQUEST_BYTES = 1_000_000;
-const FORWARDED_REQUEST_HEADERS = ['accept', 'content-type', 'cookie', 'user-agent'];
 
 interface AuthRouteContext {
   params: Promise<{ path: string[] }>;
@@ -35,111 +25,14 @@ function failure(
 
 async function forwardAuthRequest(request: Request, context: AuthRouteContext): Promise<Response> {
   const { path } = await context.params;
-  const endpoint = path.join('/');
-  const allowedMethods = AUTH_ENDPOINT_METHODS.get(endpoint);
-  const isAvatarSignature = request.method === 'POST' && endpoint === 'users/me/avatar/signature';
+  const endpoints = findProxyEndpoints(path.join('/'));
+  const endpoint = endpoints.find(({ methods }) => methods.includes(request.method));
 
-  const isSelfProfileUpdate = request.method === 'PATCH' && endpoint === 'users/me';
-
-  const isPublicEventRead =
-    request.method === 'GET' &&
-    (endpoint === 'events' ||
-      (endpoint.startsWith('events/') &&
-        endpoint.split('/').length === 2 &&
-        endpoint !== 'events/admin'));
-
-  const isAdminProblemRead = request.method === 'GET' && endpoint === 'problems/admin';
-
-  const isAdminEventRead = request.method === 'GET' && endpoint === 'events/admin';
-
-  const isPublicProblemRead =
-    request.method === 'GET' &&
-    (endpoint === 'problems' ||
-      (endpoint.startsWith('problems/') &&
-        endpoint.split('/').length === 2 &&
-        endpoint !== 'problems/admin'));
-
-  const isUserProgressRead = request.method === 'GET' && endpoint === 'submissions/progress';
-
-  const isSubmissionHistoryRead = request.method === 'GET' && endpoint === 'submissions';
-
-  const isSubmissionStatsRead = request.method === 'GET' && endpoint === 'submissions/stats';
-
-  const isBookmarkRead = request.method === 'GET' && endpoint === 'bookmarks';
-
-  const isBookmarkMutation =
-    ['POST', 'DELETE'].includes(request.method) &&
-    /^bookmarks\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
-
-  const isSubmissionDetailRead =
-    request.method === 'GET' &&
-    /^submissions\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
-
-  const isProblemCreate = request.method === 'POST' && endpoint === 'problems';
-
-  const isProblemBulkCreate = request.method === 'POST' && endpoint === 'problems/bulk';
-
-  const isEventCreate = request.method === 'POST' && endpoint === 'events';
-
-  const isSubmissionCreate = request.method === 'POST' && endpoint === 'submissions';
-
-  const isJudgeRun = request.method === 'POST' && endpoint === 'judge/run';
-
-  const isProblemMutation =
-    ['PATCH', 'DELETE'].includes(request.method) &&
-    /^problems\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
-
-  const isEventMutation =
-    ['PATCH', 'DELETE'].includes(request.method) &&
-    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(endpoint);
-
-  const isEventRegistrationRead =
-    request.method === 'GET' &&
-    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/registration$/i.test(
-      endpoint,
-    );
-
-  const isEventAttendeesRead =
-    request.method === 'GET' &&
-    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/registrations$/i.test(
-      endpoint,
-    );
-
-  const isEventRegistrationCreate =
-    request.method === 'POST' &&
-    /^events\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\/register$/i.test(
-      endpoint,
-    );
-
-  if (
-    !allowedMethods &&
-    !isAvatarSignature &&
-    !isSelfProfileUpdate &&
-    !isPublicEventRead &&
-    !isPublicProblemRead &&
-    !isAdminProblemRead &&
-    !isAdminEventRead &&
-    !isUserProgressRead &&
-    !isSubmissionHistoryRead &&
-    !isSubmissionStatsRead &&
-    !isBookmarkRead &&
-    !isBookmarkMutation &&
-    !isSubmissionDetailRead &&
-    !isProblemCreate &&
-    !isProblemBulkCreate &&
-    !isEventCreate &&
-    !isSubmissionCreate &&
-    !isJudgeRun &&
-    !isProblemMutation &&
-    !isEventMutation &&
-    !isEventRegistrationRead &&
-    !isEventAttendeesRead &&
-    !isEventRegistrationCreate
-  ) {
+  if (endpoints.length === 0) {
     return failure('This API endpoint is not available through the website.', 404, 'NOT_FOUND');
   }
 
-  if (allowedMethods && !allowedMethods.includes(request.method)) {
+  if (!endpoint) {
     return failure(
       'This method is not available for the requested endpoint.',
       405,
@@ -165,7 +58,7 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     let body: ArrayBuffer | undefined;
 
     if (request.method !== 'GET' && request.method !== 'HEAD') {
-      const maxRequestBytes = isProblemBulkCreate ? MAX_BULK_REQUEST_SIZE_BYTES : MAX_REQUEST_BYTES;
+      const { maxRequestBytes = DEFAULT_MAX_REQUEST_BYTES } = endpoint;
       const declaredLength = Number(request.headers.get('content-length') ?? 0);
 
       if (declaredLength > maxRequestBytes) {

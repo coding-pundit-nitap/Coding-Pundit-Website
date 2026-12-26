@@ -16,6 +16,10 @@ lib/
     refresh-session.ts         renews the login; parallel callers share one call
     api-request.error.ts       the error it throws
     index.ts
+  api-proxy/
+    api-proxy.constants.ts     every API address the website may call
+    find-proxy-endpoints.ts    matches a request to that list
+    index.ts
   env/
     env.ts
     index.ts
@@ -27,6 +31,13 @@ lib/
     index.ts
   index.ts
 ```
+
+## Calling a new API endpoint
+
+The browser calls `/api/v1/...` on the website, and
+`app/api/v1/[...path]/route.ts` passes it on to the API. Only the addresses in
+`PROXY_ENDPOINTS` get through, so a new endpoint needs one line there. `:id`
+stands for a UUID and `:slug` for any single path segment.
 
 ## Animation
 

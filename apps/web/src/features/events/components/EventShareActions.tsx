@@ -1,6 +1,9 @@
 'use client';
 
+import { Check, Link2, MessageCircle, Share2 } from 'lucide-react';
 import { useState } from 'react';
+
+import { Button, buttonVariants } from '@pundit/ui';
 
 import { env } from '@/lib/env';
 
@@ -40,28 +43,23 @@ export function EventShareActions({ title, slug }: EventShareActionsProps) {
 
   return (
     <div className="flex flex-wrap items-center gap-2">
-      <button
-        type="button"
-        onClick={copyLink}
-        className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-sm font-medium"
-      >
-        {copied ? 'Copied!' : 'Copy Link'}
-      </button>
+      <Button variant="outline" size="sm" onClick={copyLink}>
+        {copied ? <Check /> : <Link2 />}
+        {copied ? 'Copied' : 'Copy link'}
+      </Button>
       <a
         href={whatsappUrl}
         target="_blank"
         rel="noopener noreferrer"
-        className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-sm font-medium"
+        className={buttonVariants({ variant: 'outline', size: 'sm' })}
       >
+        <MessageCircle />
         WhatsApp
       </a>
-      <button
-        type="button"
-        onClick={() => void shareEvent()}
-        className="border-border hover:bg-muted rounded-lg border px-3 py-2 text-sm font-medium"
-      >
+      <Button variant="outline" size="sm" onClick={() => void shareEvent()}>
+        <Share2 />
         Share
-      </button>
+      </Button>
     </div>
   );
 }

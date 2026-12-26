@@ -102,7 +102,7 @@ export function EventRegistration({
           </p>
         ) : (
           <Button size="sm" className="w-full" onClick={handleRegister} disabled={submitting}>
-            {submitting ? 'Registering...' : 'Register'}
+            {submitting ? 'Registering…' : 'Register'}
           </Button>
         )}
 
@@ -133,16 +133,16 @@ export function EventRegistration({
           <p className="text-muted-foreground text-sm">
             Log in with your student account to register for this event.
           </p>
-          <a
-            href="/login"
-            className="bg-primary text-primary-foreground mt-4 inline-flex rounded-lg px-5 py-2.5 text-sm font-semibold hover:opacity-90"
-          >
-            Login to register
-          </a>
+          <Link href="/login" className={buttonVariants({ className: 'mt-4' })}>
+            Log in to register
+          </Link>
         </div>
       ) : status?.isRegistered ? (
         <div className="mt-3">
-          <p className="font-medium text-green-600">You are registered for this event.</p>
+          <p className="text-primary flex items-center gap-2 font-medium">
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            You are registered for this event.
+          </p>
           {status.registeredAt && (
             <p className="text-muted-foreground mt-1 text-xs">
               Registered on {formatEventDate(status.registeredAt)}
@@ -151,17 +151,10 @@ export function EventRegistration({
         </div>
       ) : (
         <div className="mt-3">
-          <p className="text-muted-foreground text-sm">
-            Register using your logged-in student account.
-          </p>
-          <button
-            type="button"
-            onClick={handleRegister}
-            disabled={submitting}
-            className="bg-primary text-primary-foreground mt-4 rounded-lg px-5 py-2.5 text-sm font-semibold hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {submitting ? 'Registering...' : 'Register for event'}
-          </button>
+          <p className="text-muted-foreground text-sm">One tap and your place is saved.</p>
+          <Button className="mt-4" onClick={handleRegister} disabled={submitting}>
+            {submitting ? 'Registering…' : 'Register for event'}
+          </Button>
         </div>
       )}
 

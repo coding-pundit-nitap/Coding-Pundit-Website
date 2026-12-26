@@ -9,8 +9,8 @@ config/
   index.ts
 ```
 
-Their types live in `../types/` (`site.types.ts`, `navigation.types.ts`), so a
-file holding values holds only values.
+Their types live in `../types/` (`navigation.types.ts`), so a file holding values
+holds only values.
 
 ## Why isn't this in the CMS?
 

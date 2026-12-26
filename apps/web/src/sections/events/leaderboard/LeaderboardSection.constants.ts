@@ -30,9 +30,6 @@ export const LEADERBOARD_SORT_OPTIONS = [
   { value: 'asc', label: 'Score: Low to High' },
 ] as const;
 
-export const LEADERBOARD_FIELD_CLASSES =
-  'border-border bg-muted/30 text-foreground focus:border-primary focus:ring-primary/20 h-11 w-full rounded-xl border px-4 text-sm outline-none transition focus:ring-2';
-
 export const LEADERBOARD_PODIUM_DESKTOP_ORDER: Record<number, string> = {
   1: 'md:order-2 md:border-primary/40 md:pb-7 md:shadow-md',
   2: 'md:order-1',

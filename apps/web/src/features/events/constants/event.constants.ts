@@ -4,6 +4,8 @@ export const EVENT_DATE_LOCALE = 'en-IN';
 
 export const EVENT_TIME_ZONE = 'Asia/Kolkata';
 
+export const EVENT_MONTH_LENGTH = 3;
+
 export const EVENT_NOT_FOUND_STATUSES = [404, 414, 422];
 
 export const EVENT_FIELD_LABELS: Record<string, string> = {

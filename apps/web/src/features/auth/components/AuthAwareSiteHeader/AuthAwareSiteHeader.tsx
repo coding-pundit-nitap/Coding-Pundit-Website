@@ -1,13 +1,15 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 
 import { SiteHeader } from '@/components/layout/SiteHeader';
 import type { CurrentUser } from '@pundit/contracts';
 
 import { SESSION_CHANGED_EVENT } from '../../constants';
-import { getActiveSession, logoutAccount } from '../../lib/auth-api';
+import { logoutAccount } from '../../lib/auth-api';
+import { announceSessionChange, getActiveSession } from '../../lib/session';
+import { ReturnPathTracker } from '../ReturnPathTracker';
 
 import type { AuthAwareSiteHeaderProps } from './AuthAwareSiteHeader.interface';
 
@@ -15,6 +17,7 @@ export function AuthAwareSiteHeader({ search }: AuthAwareSiteHeaderProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [currentUser, setCurrentUser] = useState<CurrentUser | null>(null);
+  const [isSessionLoading, setIsSessionLoading] = useState(true);
   const [sessionError, setSessionError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -25,7 +28,10 @@ export function AuthAwareSiteHeader({ search }: AuthAwareSiteHeaderProps) {
         .then((user) => {
           if (isCurrent) setCurrentUser(user);
         })
-        .catch(() => undefined);
+        .catch(() => undefined)
+        .finally(() => {
+          if (isCurrent) setIsSessionLoading(false);
+        });
 
     void loadUser();
     window.addEventListener(SESSION_CHANGED_EVENT, loadUser);
@@ -42,7 +48,7 @@ export function AuthAwareSiteHeader({ search }: AuthAwareSiteHeaderProps) {
     try {
       await logoutAccount();
       setCurrentUser(null);
-      window.dispatchEvent(new Event(SESSION_CHANGED_EVENT));
+      announceSessionChange();
       router.push('/');
       return true;
     } catch {
@@ -52,11 +58,17 @@ export function AuthAwareSiteHeader({ search }: AuthAwareSiteHeaderProps) {
   };
 
   return (
-    <SiteHeader
-      currentUser={currentUser}
-      onLogout={handleLogout}
-      sessionError={sessionError}
-      search={search}
-    />
+    <>
+      <Suspense>
+        <ReturnPathTracker />
+      </Suspense>
+      <SiteHeader
+        currentUser={currentUser}
+        isSessionLoading={isSessionLoading}
+        onLogout={handleLogout}
+        sessionError={sessionError}
+        search={search}
+      />
+    </>
   );
 }

@@ -1,7 +1,8 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
 
 import { BookmarksSection } from '@/sections/practice/bookmarks';
-import { ProblemListSection } from '@/sections/practice/problem-list';
+import { ProblemListSection, ProblemListSkeleton } from '@/sections/practice/problem-list';
 import { ProgressSection } from '@/sections/practice/progress';
 import { SubmissionHistorySection } from '@/sections/practice/submissions';
 import { parsePracticeTab, PracticeTabsSection } from '@/sections/practice/tabs';
@@ -22,7 +23,11 @@ export default async function PracticePage({ searchParams }: PracticePageProps) 
   return (
     <>
       <PracticeTabsSection activeTab={activeTab} />
-      {activeTab === 'problems' && <ProblemListSection searchParams={params} />}
+      {activeTab === 'problems' && (
+        <Suspense fallback={<ProblemListSkeleton />}>
+          <ProblemListSection searchParams={params} />
+        </Suspense>
+      )}
       {activeTab === 'progress' && <ProgressSection />}
       {activeTab === 'bookmarks' && <BookmarksSection />}
       {activeTab === 'submissions' && <SubmissionHistorySection />}

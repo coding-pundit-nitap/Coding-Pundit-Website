@@ -11,9 +11,12 @@ import { ApiRequestError } from '@/lib/api';
 
 import { toFieldErrors } from '../../lib/to-field-errors';
 import { loginAccount } from '../../lib/auth-api';
+import { getReturnPath } from '../../lib/return-path';
+import { announceSessionChange } from '../../lib/session';
 import type { FieldErrors } from '../../types/field-errors.types';
 import { AuthNotice } from '../AuthNotice';
 import { FormField } from '../FormField';
+import { PasswordInput } from '../PasswordInput';
 
 export function LoginForm() {
   const router = useRouter();
@@ -34,7 +37,8 @@ export function LoginForm() {
 
     try {
       await loginAccount(result.data);
-      router.replace('/');
+      announceSessionChange();
+      router.replace(getReturnPath());
     } catch (error) {
       setMessage(
         error instanceof ApiRequestError
@@ -60,10 +64,9 @@ export function LoginForm() {
       </FormField>
 
       <FormField id="password" label="Password" error={errors.password}>
-        <Input
+        <PasswordInput
           id="password"
           name="password"
-          type="password"
           autoComplete="current-password"
           placeholder="Your password"
           aria-invalid={Boolean(errors.password)}

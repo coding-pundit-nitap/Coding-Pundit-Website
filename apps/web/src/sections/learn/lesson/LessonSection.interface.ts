@@ -24,6 +24,7 @@ export interface LessonPracticeProps {
 }
 
 export interface LearnCodeEditorProps {
+  lessonSlug: string;
   starterCode: string;
 }
 

@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { ArrowRight, CalendarSearch, Search } from 'lucide-react';
 import { useState } from 'react';
 
-import { buttonVariants, cn, EmptyState, Input } from '@pundit/ui';
+import { buttonVariants, EmptyState, Input, Select } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
 import { siteConfig } from '@/config';
@@ -14,7 +14,6 @@ import { GalleryLightbox, GalleryTrigger } from '@/features/gallery';
 
 import {
   FILTER_BAR_ALL_CATEGORIES,
-  FILTER_BAR_FIELD_CLASSES,
   FILTER_BAR_GALLERY_DESCRIPTION,
   FILTER_BAR_GALLERY_HEADING,
   FILTER_BAR_GALLERY_LINK_LABEL,
@@ -99,18 +98,18 @@ export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
             />
           </div>
           {usedCategories.length > 1 && (
-            <select
+            <Select
               value={category}
               onChange={(event) => setCategory(event.target.value)}
               aria-label="Event category"
-              className={cn(FILTER_BAR_FIELD_CLASSES, 'cursor-pointer lg:w-48')}
+              className="lg:w-48"
             >
               {[FILTER_BAR_ALL_CATEGORIES, ...usedCategories].map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </div>
       )}
@@ -161,7 +160,7 @@ export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
               </p>
             </div>
           </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
             {pastItems.map(({ event }) => (
               <EventCard key={event.id} event={event} isUpcoming={false} />
             ))}
@@ -191,7 +190,7 @@ export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
                 {FILTER_BAR_GALLERY_LINK_LABEL} <ArrowRight className="size-4" />
               </GalleryTrigger>
             </div>
-            <div className="-mx-4 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
+            <div className="-mx-5 flex snap-x snap-mandatory scroll-px-5 gap-4 overflow-x-auto px-5 pb-3 sm:mx-0 sm:grid sm:grid-cols-2 sm:px-0 lg:grid-cols-4">
               {photos.map((photo, index) => (
                 <figure
                   key={photo.id}
@@ -224,9 +223,10 @@ export function FilterBarView({ items, photos, calendar }: FilterBarViewProps) {
         </p>
         <Link
           href={`mailto:${siteConfig.contactEmail}`}
-          className="bg-primary text-primary-foreground mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-5 text-sm font-medium transition hover:opacity-90"
+          className={buttonVariants({ className: 'mt-5' })}
         >
-          {FILTER_BAR_ORGANIZE_LINK_LABEL} <ArrowRight className="size-4" />
+          {FILTER_BAR_ORGANIZE_LINK_LABEL}
+          <ArrowRight />
         </Link>
       </aside>
     </ContentColumn>

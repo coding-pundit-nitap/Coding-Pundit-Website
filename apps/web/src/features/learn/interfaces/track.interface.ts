@@ -3,7 +3,6 @@ import type { Route } from 'next';
 export type LearnTrackId = 'dsa' | 'web-development' | 'ai-ml';
 
 export interface CurriculumModule {
-  number: string;
   title: string;
   topics: string[];
   lessonSlug?: string;

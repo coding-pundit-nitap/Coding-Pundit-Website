@@ -80,7 +80,7 @@ export async function LessonSection({ lesson }: LessonSectionProps) {
           </section>
 
           <section id="try-it" className={PANEL_CLASSES}>
-            <LearnCodeEditor starterCode={lesson.starterCode} />
+            <LearnCodeEditor lessonSlug={lesson.slug} starterCode={lesson.starterCode} />
           </section>
 
           <section id="practice" className={PANEL_CLASSES}>

@@ -17,6 +17,7 @@ import {
   HERO_CODE_LINES,
   HERO_CODE_TONE_CLASSES,
   HERO_MARQUEE_WORDS,
+  HERO_MEMBER_CTA,
   HERO_PHOTO_DATE_FORMAT,
   HERO_PRIMARY_CTA,
   HERO_SECONDARY_CTA,
@@ -153,9 +154,16 @@ export function HeroView({ name, tagline, description, photo }: HeroViewProps) {
             <Magnetic>
               <Link
                 href="/signup"
-                className={cn(buttonVariants({ size: 'lg' }), 'group rounded-full px-7')}
+                className={cn(buttonVariants({ size: 'lg' }), 'signed-in:hidden group')}
               >
                 {HERO_PRIMARY_CTA}
+                <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href="/practice"
+                className={cn(buttonVariants({ size: 'lg' }), 'signed-in:inline-flex group hidden')}
+              >
+                {HERO_MEMBER_CTA}
                 <ArrowRight className="transition-transform duration-300 group-hover:translate-x-1" />
               </Link>
             </Magnetic>
@@ -205,7 +213,7 @@ export function HeroView({ name, tagline, description, photo }: HeroViewProps) {
                 <span className="size-3 rounded-full bg-[#ff5f57]/80" />
                 <span className="size-3 rounded-full bg-[#febc2e]/80" />
                 <span className="size-3 rounded-full bg-[#28c840]/80" />
-                <span className="text-ink-foreground/40 ml-3 font-mono text-xs">
+                <span className="text-ink-foreground/55 ml-3 font-mono text-xs">
                   {HERO_TERMINAL_FILE}
                 </span>
               </div>

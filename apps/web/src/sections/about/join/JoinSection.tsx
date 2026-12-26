@@ -1,13 +1,15 @@
-import { ArrowRight } from 'lucide-react';
+import { ArrowRight, ArrowUpRight } from 'lucide-react';
 import Link from 'next/link';
 
 import { buttonVariants, cn } from '@pundit/ui';
 
 import { ContentColumn } from '@/components';
+import { siteConfig } from '@/config';
 
 import {
   JOIN_DESCRIPTION,
   JOIN_EYEBROW,
+  JOIN_MEMBER_CTA,
   JOIN_PRIMARY_CTA,
   JOIN_SECONDARY_CTA,
   JOIN_TITLE,
@@ -31,10 +33,25 @@ export function JoinSection() {
             {JOIN_DESCRIPTION}
           </p>
           <div className="mt-10 flex flex-wrap justify-center gap-3">
-            <Link href="/signup" className={buttonVariants({ variant: 'light', size: 'lg' })}>
+            <Link
+              href="/signup"
+              className={cn(buttonVariants({ variant: 'light', size: 'lg' }), 'signed-in:hidden')}
+            >
               {JOIN_PRIMARY_CTA}
               <ArrowRight />
             </Link>
+            <a
+              href={siteConfig.social.whatsapp}
+              target="_blank"
+              rel="noopener noreferrer"
+              className={cn(
+                buttonVariants({ variant: 'light', size: 'lg' }),
+                'signed-in:inline-flex hidden',
+              )}
+            >
+              {JOIN_MEMBER_CTA}
+              <ArrowUpRight />
+            </a>
             <Link
               href="/events"
               className={cn(
