@@ -18,6 +18,7 @@ import { toFieldErrors } from '../../lib/to-field-errors';
 import type { FieldErrors } from '../../types/field-errors.types';
 import { AuthNotice } from '../AuthNotice';
 import { FormField } from '../FormField';
+import { PasswordInput } from '../PasswordInput';
 
 export function SignupForm() {
   const [errors, setErrors] = useState<FieldErrors>({});
@@ -128,17 +129,15 @@ export function SignupForm() {
 
       <div className="grid gap-5 sm:grid-cols-2">
         <FormField id="password" label="Password" error={errors.password}>
-          <Input
+          <PasswordInput
             {...fieldProps('password')}
-            type="password"
             autoComplete="new-password"
             placeholder="12+ characters"
           />
         </FormField>
         <FormField id="confirmPassword" label="Confirm password" error={errors.confirmPassword}>
-          <Input
+          <PasswordInput
             {...fieldProps('confirmPassword')}
-            type="password"
             autoComplete="new-password"
             placeholder="Repeat password"
           />

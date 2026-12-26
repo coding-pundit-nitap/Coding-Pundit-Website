@@ -2,6 +2,10 @@ import type { BranchCode, StudyYear } from '@pundit/contracts/auth';
 
 export const PASSWORD_MISMATCH_MESSAGE = 'Passwords do not match';
 
+export const SHOW_PASSWORD_LABEL = 'Show password';
+
+export const HIDE_PASSWORD_LABEL = 'Hide password';
+
 export const REGISTRATION_SUCCESS_MESSAGE =
   'Your application was received. An administrator must approve your account before you can log in.';
 
@@ -28,5 +32,3 @@ export const BRANCH_OPTIONS = [
   { value: 'CE', label: 'Civil Engineering (CE)' },
   { value: 'BT', label: 'Biotechnology (BT)' },
 ] as const satisfies readonly { value: BranchCode; label: string }[];
-
-export const SESSION_CHANGED_EVENT = 'pundit:session-changed';

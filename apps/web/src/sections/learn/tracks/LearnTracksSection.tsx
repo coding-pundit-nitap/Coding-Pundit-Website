@@ -1,8 +1,8 @@
 import { ContentColumn, Reveal } from '@/components';
-import { getLearnTracks, getLessonSummaries } from '@/features/learn';
+import { getLearnTracks, getLessonSummaries, LEARN_TRACK_ICONS } from '@/features/learn';
 
 import { ContinueLearning } from './ContinueLearning';
-import { LEARN_RESOURCES_TILE, LEARN_TRACK_ICONS } from './LearnTracksSection.constants';
+import { LEARN_RESOURCES_TILE } from './LearnTracksSection.constants';
 import { LearnTile } from './LearnTile';
 
 export async function LearnTracksSection() {

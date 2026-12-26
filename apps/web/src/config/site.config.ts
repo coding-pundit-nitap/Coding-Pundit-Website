@@ -13,3 +13,5 @@ export const siteConfig = {
     whatsapp: 'https://chat.whatsapp.com/ChkSeglqe9HL5boCcyUyDL',
   },
 } as const;
+
+export const privatePaths = ['/admin', '/api', '/settings', '/submissions'];

@@ -3,11 +3,10 @@
 import { ArrowUpDown, Search } from 'lucide-react';
 import { useMemo, useState } from 'react';
 
-import { cn } from '@pundit/ui';
+import { Input, Select } from '@pundit/ui';
 
 import { LeaderboardPodium } from './LeaderboardPodium';
 import {
-  LEADERBOARD_FIELD_CLASSES,
   LEADERBOARD_PODIUM_LIMIT,
   LEADERBOARD_SEARCH_PLACEHOLDER,
   LEADERBOARD_SORT_OPTIONS,
@@ -66,16 +65,13 @@ export function LeaderboardSectionView({ entries }: LeaderboardSectionViewProps)
               aria-hidden="true"
               className="text-muted-foreground pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2"
             />
-            <input
+            <Input
               type="search"
               value={searchQuery}
               onChange={(event) => setSearchQuery(event.target.value)}
               placeholder={LEADERBOARD_SEARCH_PLACEHOLDER}
               aria-label={LEADERBOARD_SEARCH_PLACEHOLDER}
-              className={cn(
-                LEADERBOARD_FIELD_CLASSES,
-                'placeholder:text-muted-foreground pl-10 pr-4',
-              )}
+              className="pl-10"
             />
           </div>
 
@@ -84,18 +80,18 @@ export function LeaderboardSectionView({ entries }: LeaderboardSectionViewProps)
               aria-hidden="true"
               className="text-muted-foreground pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2"
             />
-            <select
+            <Select
               value={sortOrder}
               onChange={(event) => setSortOrder(toSortOrder(event.target.value))}
               aria-label="Sort leaderboard by score"
-              className={cn(LEADERBOARD_FIELD_CLASSES, 'cursor-pointer pl-10 pr-4')}
+              className="pl-10"
             >
               {LEADERBOARD_SORT_OPTIONS.map((option) => (
                 <option key={option.value} value={option.value}>
                   {option.label}
                 </option>
               ))}
-            </select>
+            </Select>
           </div>
         </div>
 

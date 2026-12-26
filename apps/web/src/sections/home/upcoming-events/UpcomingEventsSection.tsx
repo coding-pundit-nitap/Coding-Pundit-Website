@@ -68,7 +68,7 @@ export async function UpcomingEventsSection() {
               </p>
             </div>
 
-            <Link href="/signup" className={cn(buttonVariants(), 'group w-fit')}>
+            <Link href="/signup" className={cn(buttonVariants(), 'signed-in:hidden group w-fit')}>
               {UPCOMING_EVENTS_SECTION_EMPTY_CTA}
               <ArrowRight className="transition-transform group-hover:translate-x-0.5" />
             </Link>

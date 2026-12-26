@@ -7,4 +7,6 @@ export const ABOUT_HERO_DESCRIPTION =
 
 export const ABOUT_HERO_PRIMARY_CTA = 'Join our community';
 
+export const ABOUT_HERO_MEMBER_CTA = 'Meet the community';
+
 export const ABOUT_HERO_SECONDARY_CTA = 'Our story';

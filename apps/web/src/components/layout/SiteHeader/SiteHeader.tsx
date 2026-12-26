@@ -10,11 +10,18 @@ import { buttonVariants, cn } from '@pundit/ui';
 
 import { accountNav, primaryNav } from '@/config';
 import { gsap, MOTION_OK_QUERY, useGSAP } from '@/lib/gsap';
+import type { NavItem } from '@/types';
 
 import { SiteLogo } from '../SiteLogo';
 import type { SiteHeaderProps } from './SiteHeader.interface';
 
-export function SiteHeader({ currentUser, onLogout, sessionError, search }: SiteHeaderProps) {
+export function SiteHeader({
+  currentUser,
+  isSessionLoading,
+  onLogout,
+  sessionError,
+  search,
+}: SiteHeaderProps) {
   const pathname = usePathname();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
@@ -126,7 +133,8 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
     if (await onLogout()) setIsMenuOpen(false);
   };
 
-  const isActive = (href: string) => (href === '/' ? pathname === '/' : pathname.startsWith(href));
+  const isActive = ({ href, relatedPaths = [] }: NavItem) =>
+    [href, ...relatedPaths].some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   const isRaised = isScrolled || isMenuOpen;
 
@@ -165,6 +173,8 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
 
   const logoutButtonClass = cn(buttonVariants({ size: 'sm' }), 'w-full rounded-full');
 
+  const guestLinkClass = isSessionLoading && 'signed-in:invisible';
+
   return (
     <header ref={ref} className="sticky top-0 z-50 h-20 w-full min-w-0 px-3 pt-3 sm:px-5">
       <div
@@ -202,12 +212,12 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
               <li key={item.href}>
                 <Link
                   href={item.href}
-                  aria-current={isActive(item.href) ? 'page' : undefined}
+                  aria-current={isActive(item) ? 'page' : undefined}
                   onMouseEnter={(event) => moveIndicator(event.currentTarget)}
                   onFocus={(event) => moveIndicator(event.currentTarget)}
                   className={cn(
                     'hover:text-foreground relative block rounded-full px-2.5 py-2 text-sm transition-colors 2xl:px-3',
-                    isActive(item.href)
+                    isActive(item)
                       ? 'text-secondary-foreground font-medium'
                       : 'text-muted-foreground',
                   )}
@@ -265,14 +275,14 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
             <>
               <Link
                 href={accountNav.login.href}
-                className={buttonVariants({ variant: 'ghost', size: 'sm' })}
+                className={cn(buttonVariants({ variant: 'ghost', size: 'sm' }), guestLinkClass)}
               >
                 {accountNav.login.label}
               </Link>
 
               <Link
                 href={accountNav.signup.href}
-                className={cn(buttonVariants({ size: 'sm' }), 'rounded-full')}
+                className={cn(buttonVariants({ size: 'sm' }), guestLinkClass)}
               >
                 {accountNav.signup.label}
               </Link>
@@ -309,10 +319,10 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
                 href={item.href}
                 data-menu-item
                 onClick={closeMenu}
-                aria-current={isActive(item.href) ? 'page' : undefined}
+                aria-current={isActive(item) ? 'page' : undefined}
                 className={cn(
                   'font-display rounded-2xl px-4 py-3 text-lg',
-                  isActive(item.href)
+                  isActive(item)
                     ? 'bg-secondary text-secondary-foreground font-medium'
                     : 'text-foreground/80',
                 )}
@@ -357,7 +367,7 @@ export function SiteHeader({ currentUser, onLogout, sessionError, search }: Site
                 </button>
               </div>
             ) : (
-              <div data-menu-item className="mt-2 grid grid-cols-2 gap-2">
+              <div data-menu-item className={cn('mt-2 grid grid-cols-2 gap-2', guestLinkClass)}>
                 <Link
                   href={accountNav.login.href}
                   onClick={closeMenu}

@@ -1,4 +1,4 @@
-import type { DailyChallenge } from '@pundit/contracts';
+import type { DailyChallenge, SubmissionExecutionResponse } from '@pundit/contracts';
 
 export interface ProblemEditorProps {
   problemId: string;
@@ -9,6 +9,10 @@ export interface ProblemEditorProps {
 
 export interface DailyChallengeBannerProps {
   challenge: DailyChallenge;
+}
+
+export interface SubmissionResultProps {
+  result: SubmissionExecutionResponse;
 }
 
 export interface MetricProps {

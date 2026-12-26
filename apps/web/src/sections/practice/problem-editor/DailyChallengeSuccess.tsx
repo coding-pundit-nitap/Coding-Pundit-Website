@@ -33,10 +33,7 @@ export function DailyChallengeSuccess() {
   }, []);
 
   return (
-    <div
-      role="status"
-      className="mt-6 rounded-xl border border-green-500/30 bg-green-500/5 p-4 sm:p-5"
-    >
+    <div className="rounded-xl border border-green-500/30 bg-green-500/5 p-4 sm:p-5">
       <h3 className="text-base font-semibold text-green-600">{DAILY_CHALLENGE_SUCCESS_TITLE}</h3>
       <p className="text-muted-foreground mt-1 text-sm">{DAILY_CHALLENGE_SUCCESS_DESCRIPTION}</p>
 

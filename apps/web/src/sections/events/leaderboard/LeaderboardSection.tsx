@@ -21,6 +21,7 @@ export async function LeaderboardSection() {
   return (
     <>
       <PageHeader
+        size="compact"
         eyebrow={LEADERBOARD_SECTION_EYEBROW}
         title={LEADERBOARD_SECTION_HEADING}
         description={LEADERBOARD_SECTION_DESCRIPTION}
@@ -28,7 +29,7 @@ export async function LeaderboardSection() {
         <EventsNav activeTab="leaderboard" />
       </PageHeader>
 
-      <ContentColumn className="py-12 sm:py-16">
+      <ContentColumn className="py-10 sm:py-12">
         {entries.length === 0 ? (
           <EmptyState
             icon={<Trophy />}

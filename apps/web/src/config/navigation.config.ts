@@ -3,8 +3,8 @@ import type { NavGroup, NavItem } from '../types/navigation.types';
 export const primaryNav: NavItem[] = [
   { label: 'Home', href: '/' },
   { label: 'Learn', href: '/learn' },
-  { label: 'Practice', href: '/practice' },
-  { label: 'About', href: '/about' },
+  { label: 'Practice', href: '/practice', relatedPaths: ['/submissions'] },
+  { label: 'About', href: '/about', relatedPaths: ['/core-team'] },
   { label: 'Events', href: '/events' },
   { label: 'News', href: '/news' },
   { label: 'Contests', href: '/contests' },
@@ -20,18 +20,23 @@ export const footerNav: NavGroup[] = [
   {
     title: 'Explore',
     items: [
-      { label: 'About', href: '/about' },
-      { label: 'Core team', href: '/about#core-team' },
+      { label: 'Learn', href: '/learn' },
+      { label: 'Practice', href: '/practice' },
+      { label: 'Contests', href: '/contests' },
       { label: 'Events', href: '/events' },
       { label: 'News', href: '/news' },
     ],
   },
   {
-    title: 'Community',
+    title: 'Club',
     items: [
-      { label: 'Discussions', href: '/community/discussions' },
-      { label: 'Join the club', href: '/signup' },
-      { label: 'Log in', href: '/login' },
+      { label: 'About', href: '/about' },
+      { label: 'Core team', href: '/core-team' },
+      { label: 'Community', href: '/community' },
+      { ...accountNav.signup, audience: 'guest' },
+      { ...accountNav.login, audience: 'guest' },
+      { label: 'My progress', href: '/practice?tab=progress', audience: 'member' },
+      { label: 'My profile', href: '/settings/profile', audience: 'member' },
     ],
   },
 ];

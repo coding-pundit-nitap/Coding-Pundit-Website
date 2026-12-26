@@ -8,7 +8,7 @@ export function MemberAvatar({ member, className }: MemberAvatarProps) {
   return (
     <div
       className={cn(
-        'from-primary to-primary/70 text-primary-foreground ring-card relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gradient-to-br font-semibold tracking-tight shadow-lg ring-4',
+        'from-primary to-primary/70 bg-card text-primary-foreground ring-card bg-linear-to-br relative flex shrink-0 items-center justify-center overflow-hidden rounded-2xl font-semibold tracking-tight shadow-lg ring-4',
         className,
       )}
     >

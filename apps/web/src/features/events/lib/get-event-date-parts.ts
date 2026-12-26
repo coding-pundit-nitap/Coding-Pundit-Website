@@ -1,4 +1,8 @@
-import { EVENT_DATE_LOCALE, EVENT_TIME_ZONE } from '../constants/event.constants';
+import {
+  EVENT_DATE_LOCALE,
+  EVENT_MONTH_LENGTH,
+  EVENT_TIME_ZONE,
+} from '../constants/event.constants';
 import type { EventDateParts } from '../interfaces/event-date-parts.interface';
 
 export function getEventDateParts(isoDate: string): EventDateParts {
@@ -10,6 +14,6 @@ export function getEventDateParts(isoDate: string): EventDateParts {
 
   return {
     day: parts.find((part) => part.type === 'day')?.value ?? '',
-    month: parts.find((part) => part.type === 'month')?.value ?? '',
+    month: parts.find((part) => part.type === 'month')?.value.slice(0, EVENT_MONTH_LENGTH) ?? '',
   };
 }

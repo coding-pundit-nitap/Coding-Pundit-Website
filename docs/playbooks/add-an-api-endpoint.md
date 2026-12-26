@@ -207,4 +207,5 @@ happy path.
 - [ ] Never returns a raw database row
 - [ ] Tests cover the happy path and every denial
 - [ ] Registered in `routes/v1.routes.ts`
+- [ ] Added to `PROXY_ENDPOINTS` in `apps/web/src/lib/api-proxy/` if the browser calls it
 - [ ] No code comments

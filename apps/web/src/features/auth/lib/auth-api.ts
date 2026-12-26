@@ -1,8 +1,14 @@
 import { currentUserSchema } from '@pundit/contracts';
-import type { CurrentUser, LoginDto, RegisterDto, UpdateMyProfileInput } from '@pundit/contracts';
+import type {
+  ContactDetails,
+  CurrentUser,
+  LoginDto,
+  RegisterDto,
+  UpdateMyProfileInput,
+} from '@pundit/contracts';
 import { z } from 'zod';
 
-import { ApiRequestError, apiFetch, refreshSession } from '@/lib/api';
+import { apiFetch } from '@/lib/api';
 
 export function registerAccount(input: RegisterDto): Promise<CurrentUser> {
   return apiFetch('/auth/register', currentUserSchema, {
@@ -44,25 +50,14 @@ export function logoutAccount(): Promise<void> {
   }).then(() => undefined);
 }
 
-async function getUserIfSignedIn(request: () => Promise<CurrentUser>): Promise<CurrentUser | null> {
-  try {
-    return await request();
-  } catch (error) {
-    if (error instanceof ApiRequestError && error.status === 401) return null;
-
-    throw error;
-  }
-}
-
-export async function getActiveSession(): Promise<CurrentUser | null> {
-  return (
-    (await getUserIfSignedIn(getCurrentUser)) ??
-    (await getUserIfSignedIn(refreshSession)) ??
-    (await getUserIfSignedIn(getCurrentUser))
-  );
-}
-
 export function updateMyProfile(input: UpdateMyProfileInput): Promise<CurrentUser> {
+  return apiFetch('/users/me', currentUserSchema, {
+    method: 'PATCH',
+    body: JSON.stringify(input),
+  });
+}
+
+export function updateContactDetails(input: Partial<ContactDetails>): Promise<CurrentUser> {
   return apiFetch('/users/me', currentUserSchema, {
     method: 'PATCH',
     body: JSON.stringify(input),

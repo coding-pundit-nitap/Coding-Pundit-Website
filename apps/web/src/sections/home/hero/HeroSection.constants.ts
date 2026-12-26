@@ -2,6 +2,8 @@ export const HERO_BADGE = 'Official coding club · NIT Arunachal Pradesh';
 
 export const HERO_PRIMARY_CTA = 'Join the club';
 
+export const HERO_MEMBER_CTA = 'Solve a problem';
+
 export const HERO_SECONDARY_CTA = 'Explore events';
 
 export const HERO_CODE_INDENT_REM = 1.5;
