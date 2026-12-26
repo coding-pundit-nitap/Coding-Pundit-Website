@@ -7,7 +7,12 @@ import { ContentColumn } from '../ContentColumn';
 import { FooterSignoff } from '../FooterSignoff';
 import { SiteLogo } from '../SiteLogo';
 
-import { SITE_FOOTER_BACK_TO_TOP_LABEL, SITE_FOOTER_CONTACT_HEADING } from './SiteFooter.constants';
+import {
+  SITE_FOOTER_AUDIENCE_CLASSES,
+  SITE_FOOTER_BACK_TO_TOP_LABEL,
+  SITE_FOOTER_CONTACT_HEADING,
+  SITE_FOOTER_SOCIAL_LINKS,
+} from './SiteFooter.constants';
 
 export function SiteFooter() {
   return (
@@ -16,8 +21,8 @@ export function SiteFooter() {
       <div className="bg-gold/10 pointer-events-none absolute -bottom-40 left-10 -z-10 size-96 rounded-full blur-3xl" />
       <div className="grain pointer-events-none absolute inset-0 -z-10" />
 
-      <ContentColumn className="grid gap-12 pb-8 pt-20 md:grid-cols-[1.5fr_1fr_1fr_1fr]">
-        <div className="flex flex-col gap-5">
+      <ContentColumn className="grid grid-cols-2 gap-x-6 gap-y-10 pb-8 pt-16 md:grid-cols-[1.5fr_1fr_1fr_1.2fr] md:pt-20">
+        <div className="col-span-2 flex flex-col gap-5 md:col-span-1">
           <SiteLogo tone="light" />
           <p className="text-ink-foreground/60 max-w-xs text-sm leading-6">
             {siteConfig.description}
@@ -26,17 +31,20 @@ export function SiteFooter() {
 
         {footerNav.map((group) => (
           <nav key={group.title} aria-label={group.title} className="flex flex-col gap-4">
-            <h2 className="text-ink-foreground/40 font-mono text-xs uppercase tracking-[0.2em]">
+            <h2 className="text-ink-foreground/55 font-mono text-xs uppercase tracking-[0.2em]">
               {group.title}
             </h2>
             <ul className="flex flex-col gap-2.5 text-sm">
               {group.items.map((item) => (
-                <li key={item.label}>
+                <li
+                  key={item.label}
+                  className={item.audience && SITE_FOOTER_AUDIENCE_CLASSES[item.audience]}
+                >
                   <Link
                     href={item.href}
-                    className="text-ink-foreground/75 hover:text-ink-foreground group inline-flex items-center gap-1 transition-colors"
+                    className="text-ink-foreground/75 hover:text-ink-foreground group inline-flex items-center transition-colors"
                   >
-                    <span className="bg-gold h-px w-0 transition-all duration-300 group-hover:w-3" />
+                    <span className="bg-gold h-px w-0 transition-all duration-300 group-hover:mr-1.5 group-hover:w-3" />
                     {item.label}
                   </Link>
                 </li>
@@ -45,8 +53,8 @@ export function SiteFooter() {
           </nav>
         ))}
 
-        <div className="flex flex-col gap-4">
-          <h2 className="text-ink-foreground/40 font-mono text-xs uppercase tracking-[0.2em]">
+        <div className="col-span-2 flex flex-col gap-4 md:col-span-1">
+          <h2 className="text-ink-foreground/55 font-mono text-xs uppercase tracking-[0.2em]">
             {SITE_FOOTER_CONTACT_HEADING}
           </h2>
           <ul className="flex flex-col gap-2.5 text-sm">
@@ -59,17 +67,19 @@ export function SiteFooter() {
                 {siteConfig.contactEmail}
               </a>
             </li>
-            <li>
-              <a
-                href={siteConfig.social.github}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-ink-foreground/75 hover:text-ink-foreground inline-flex items-center gap-1 transition-colors"
-              >
-                GitHub
-                <ArrowUpRight className="size-3.5" />
-              </a>
-            </li>
+            {SITE_FOOTER_SOCIAL_LINKS.map((link) => (
+              <li key={link.href}>
+                <a
+                  href={link.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="text-ink-foreground/75 hover:text-ink-foreground inline-flex items-center gap-1 transition-colors"
+                >
+                  {link.label}
+                  <ArrowUpRight className="size-3.5" />
+                </a>
+              </li>
+            ))}
           </ul>
         </div>
       </ContentColumn>
@@ -78,7 +88,7 @@ export function SiteFooter() {
         <FooterSignoff wordmark={siteConfig.name} backToTopLabel={SITE_FOOTER_BACK_TO_TOP_LABEL} />
       </ContentColumn>
 
-      <ContentColumn className="border-ink-foreground/10 text-ink-foreground/45 flex flex-col gap-2 border-t py-6 text-xs sm:flex-row sm:justify-between">
+      <ContentColumn className="border-ink-foreground/10 text-ink-foreground/55 flex flex-col gap-2 border-t py-6 text-xs sm:flex-row sm:justify-between">
         <p>
           © {new Date().getFullYear()} {siteConfig.name}. All rights reserved.
         </p>
