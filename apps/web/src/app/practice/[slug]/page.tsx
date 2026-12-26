@@ -4,7 +4,7 @@ import { notFound } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
 
 import { ContentColumn } from '@/components';
-import { getProblemBySlug } from '@/features/problems';
+import { getDailyChallenge, getProblemBySlug } from '@/features/problems';
 import { ProblemEditor } from '@/sections/practice/problem-editor/ProblemEditor';
 import { ProblemStatementSection } from '@/sections/practice/problem-statement';
 
@@ -26,7 +26,10 @@ export async function generateMetadata({ params }: ProblemDetailPageProps): Prom
 
 export default async function ProblemDetailPage({ params }: ProblemDetailPageProps) {
   const { slug } = await params;
-  const problem = await getProblemBySlug(slug);
+  const [problem, dailyChallenge] = await Promise.all([
+    getProblemBySlug(slug),
+    getDailyChallenge().catch(() => null),
+  ]);
 
   if (!problem) notFound();
 
@@ -46,6 +49,7 @@ export default async function ProblemDetailPage({ params }: ProblemDetailPagePro
           problemId={problem.id}
           timeLimitMs={problem.timeLimitMs}
           memoryLimitKB={problem.memoryLimitKB}
+          dailyChallenge={dailyChallenge?.slug === problem.slug ? dailyChallenge : null}
         />
       </div>
     </ContentColumn>
