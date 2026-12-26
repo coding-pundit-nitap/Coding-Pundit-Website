@@ -9,7 +9,6 @@ import type { CreateProblemInput, UpdateProblemInput } from '@pundit/contracts';
 import { PROBLEM_NOT_FOUND_STATUSES } from '../constants/problem.constants';
 import type { AdminProblem, Problem } from '../interfaces/problem.interface';
 import { fetchAllPages } from '../lib/fetch-all-pages';
-import { mockDailyChallengeProblem } from '../data';
 
 const bulkProblemResponseSchema = z.array(adminProblemResponseSchema);
 
@@ -81,10 +80,6 @@ export async function getProblemBySlug(slug: string): Promise<Problem | null> {
     return await apiFetch(`/problems/${encodeURIComponent(slug)}`, problemResponseSchema);
   } catch (error) {
     if (error instanceof ApiRequestError && PROBLEM_NOT_FOUND_STATUSES.includes(error.status)) {
-      if (slug === mockDailyChallengeProblem.slug) {
-        return mockDailyChallengeProblem;
-      }
-
       return null;
     }
 

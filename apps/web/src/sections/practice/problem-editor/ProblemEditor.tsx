@@ -1,21 +1,24 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { useState } from 'react';
 
 import { Button } from '@pundit/ui';
 
 import {
   describeApiError,
   executeSubmission,
-  getDailyChallenge,
-  getDailyChallengeStreak,
   JUDGE_OUTAGE_MESSAGE,
   runCode,
 } from '@/features/problems';
 
 import type { ExecutionResult } from '@pundit/contracts/judge';
 import type { SubmissionExecutionResponse } from '@pundit/contracts';
+
+import { DailyChallengeBanner } from './DailyChallengeBanner';
+import { DailyChallengeSuccess } from './DailyChallengeSuccess';
+import { Metric } from './Metric';
+import type { ProblemEditorProps } from './ProblemEditor.interface';
 
 const MonacoEditor = dynamic(() => import('@monaco-editor/react'), {
   ssr: false,
@@ -37,60 +40,18 @@ public class Main {
     }
 }`;
 
-interface ProblemEditorProps {
-  problemId: string;
-  slug: string;
-  timeLimitMs: number;
-  memoryLimitKB: number;
-}
-
-export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: ProblemEditorProps) {
+export function ProblemEditor({
+  problemId,
+  timeLimitMs,
+  memoryLimitKB,
+  dailyChallenge,
+}: ProblemEditorProps) {
   const [sourceCode, setSourceCode] = useState(JAVA_TEMPLATE);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<SubmissionExecutionResponse | null>(null);
   const [runResult, setRunResult] = useState<ExecutionResult | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [isExecuting, setIsExecuting] = useState(false);
-
-  const [dailyChallenge, setDailyChallenge] = useState<Awaited<
-    ReturnType<typeof getDailyChallenge>
-  > | null>(null);
-
-  const [streak, setStreak] = useState<Awaited<ReturnType<typeof getDailyChallengeStreak>> | null>(
-    null,
-  );
-
-  const dailyChallengeCounted = useRef(false);
-
-  useEffect(() => {
-    let isMounted = true;
-
-    getDailyChallenge()
-      .then((challenge) => {
-        if (isMounted) {
-          setDailyChallenge(challenge);
-        }
-      })
-      .catch((err) => {
-        console.error('Unable to load daily challenge:', err);
-      });
-
-    getDailyChallengeStreak()
-      .then((currentStreak) => {
-        if (isMounted) {
-          setStreak(currentStreak);
-        }
-      })
-      .catch((err) => {
-        console.error('Unable to load daily challenge streak:', err);
-      });
-
-    return () => {
-      isMounted = false;
-    };
-  }, []);
-
-  const isDailyChallenge = dailyChallenge?.slug === slug;
 
   async function handleRun() {
     setIsExecuting(true);
@@ -130,27 +91,6 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
       });
 
       setResult(response);
-
-      if (response.mode === 'SUBMIT' && response.status === 'accepted' && isDailyChallenge) {
-        if (!dailyChallengeCounted.current) {
-          setStreak((current) => {
-            if (!current) {
-              return current;
-            }
-
-            const nextStreak = current.currentStreak + 1;
-
-            return {
-              ...current,
-              currentStreak: nextStreak,
-              longestStreak: Math.max(current.longestStreak, nextStreak),
-              problemsSolved: current.problemsSolved + 1,
-            };
-          });
-
-          dailyChallengeCounted.current = true;
-        }
-      }
     } catch (err) {
       setError(describeApiError(err, 'Execution failed. Please try again.'));
     } finally {
@@ -160,28 +100,11 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
 
   return (
     <section className="border-border bg-card mt-10 rounded-2xl border p-4 sm:p-6">
-      {isDailyChallenge && dailyChallenge && (
-        <div className="border-primary/30 bg-primary/5 mb-5 rounded-xl border p-4">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-primary text-sm font-semibold">Today&apos;s Daily Challenge</span>
-
-            <span className="bg-primary/10 text-primary rounded-md px-2 py-1 text-xs font-medium">
-              #{dailyChallenge.number}
-            </span>
-          </div>
-
-          <h3 className="text-foreground mt-1 font-semibold">{dailyChallenge.title}</h3>
-
-          <p className="text-muted-foreground mt-1 text-sm">
-            Complete today&apos;s challenge to maintain your solving streak.
-          </p>
-        </div>
-      )}
+      {dailyChallenge && <DailyChallengeBanner challenge={dailyChallenge} />}
 
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-foreground text-xl font-semibold">Code Editor</h2>
-
           <p className="text-muted-foreground mt-1 text-xs">
             Java · Time limit: {timeLimitMs} ms · Memory limit: {memoryLimitKB} KB
           </p>
@@ -214,7 +137,6 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
         <label htmlFor="custom-stdin" className="text-foreground text-sm font-medium">
           Custom Input (stdin)
         </label>
-
         <textarea
           id="custom-stdin"
           value={stdin}
@@ -264,7 +186,6 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
         <div className="border-border mt-6 space-y-4 rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-foreground font-semibold">Run Output</h3>
-
             <span
               className={
                 runResult.status === 'accepted'
@@ -285,7 +206,6 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
               label="Execution"
               value={runResult.executionTimeMs === null ? '—' : `${runResult.executionTimeMs} ms`}
             />
-
             <Metric
               label="Memory"
               value={runResult.memoryUsedKB === null ? '—' : `${runResult.memoryUsedKB} KB`}
@@ -298,29 +218,14 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
         </div>
       )}
 
-      {result?.mode === 'SUBMIT' && result.status === 'accepted' && isDailyChallenge && (
-        <div className="mt-6 rounded-xl border border-green-500/30 bg-green-500/5 p-4 sm:p-5">
-          <h3 className="text-base font-semibold text-green-600">Daily Challenge Completed!</h3>
-
-          <p className="text-muted-foreground mt-1 text-sm">
-            Great work! Your submission was accepted.
-          </p>
-
-          {streak && (
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <Metric label="Current Streak" value={`${streak.currentStreak} days`} />
-
-              <Metric label="Longest Streak" value={`${streak.longestStreak} days`} />
-            </div>
-          )}
-        </div>
+      {dailyChallenge && result?.mode === 'SUBMIT' && result.status === 'accepted' && (
+        <DailyChallengeSuccess />
       )}
 
       {result && (
         <div className="border-border mt-6 space-y-4 rounded-lg border p-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="text-foreground font-semibold">Execution Result</h3>
-
             <span
               className={
                 result.status === 'accepted'
@@ -338,11 +243,8 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
 
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
             <Metric label="Passed" value={`${result.passedTestCases}/${result.totalTestCases}`} />
-
             <Metric label="Points" value={`${result.pointsEarned}/${result.totalPoints}`} />
-
             <Metric label="Execution" value={`${result.executionTimeMs} ms`} />
-
             <Metric label="Memory" value={`${result.memoryUsedKB} KB`} />
           </div>
 
@@ -354,7 +256,6 @@ export function ProblemEditor({ problemId, slug, timeLimitMs, memoryLimitKB }: P
                     Test case {item.testCaseOrder + 1}
                     {item.isHidden ? ' (Hidden)' : ''}
                   </span>
-
                   <span className="text-muted-foreground text-xs font-semibold">
                     {item.status.replaceAll('_', ' ').toUpperCase()}
                   </span>
@@ -381,19 +282,9 @@ function OutputBlock({ label, value }: { label: string; value: string | null }) 
   return (
     <div className="space-y-2">
       <p className="text-foreground text-sm font-medium">{label}</p>
-
       <pre className="bg-muted text-muted-foreground min-h-10 overflow-x-auto whitespace-pre-wrap rounded-lg p-3 text-xs">
         {value || 'No output'}
       </pre>
-    </div>
-  );
-}
-
-function Metric({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="bg-muted rounded-lg p-3">
-      <p className="text-muted-foreground text-xs">{label}</p>
-      <p className="text-foreground mt-1 text-sm font-semibold">{value}</p>
     </div>
   );
 }
