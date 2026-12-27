@@ -1,4 +1,4 @@
-import type { FastifyInstance } from 'fastify';
+﻿import type { FastifyInstance } from 'fastify';
 
 import { authController } from '@/modules/auth';
 import { auditController } from '@/modules/audit';
@@ -12,6 +12,7 @@ import { bookmarkController } from '@/modules/bookmarks';
 import { eventController } from '@/modules/events';
 import { dailyChallengeController } from '@/modules/daily-challenge';
 import { siteController } from '@/modules/site';
+import { galleryController } from '@/modules/gallery';
 
 export async function v1Routes(app: FastifyInstance): Promise<void> {
   await app.register(healthController);
@@ -26,4 +27,5 @@ export async function v1Routes(app: FastifyInstance): Promise<void> {
   await app.register(eventController);
   await app.register(dailyChallengeController);
   await app.register(siteController);
+  await app.register(galleryController);
 }

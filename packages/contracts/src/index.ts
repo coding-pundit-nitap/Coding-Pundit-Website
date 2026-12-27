@@ -8,3 +8,4 @@ export * from './submissions';
 export * from './events';
 export * from './daily-challenge';
 export * from './site';
+export * from './gallery';
