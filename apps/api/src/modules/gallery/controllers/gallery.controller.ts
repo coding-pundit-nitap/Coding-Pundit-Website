@@ -1,79 +1,57 @@
-﻿import type { FastifyInstance, FastifyPluginAsync } from 'fastify';
+import type { FastifyInstance } from 'fastify';
+
 import {
   createGalleryPhotoSchema,
   galleryListQuerySchema,
   galleryPhotoParamsSchema,
+  PERMISSIONS,
   updateGalleryPhotoSchema,
 } from '@pundit/contracts';
+
+import { requirePermission } from '@/lib/auth/authorization';
+import { ok, paginated } from '@/lib/http';
+
 import {
-  GalleryEventNotFoundError,
-  GalleryNotFoundError,
-  GalleryService,
+  createGalleryPhoto,
+  deleteGalleryPhoto,
+  getGalleryPhoto,
+  listGalleryPhotos,
+  updateGalleryPhoto,
 } from '../services/gallery.service';
 
-export const galleryController: FastifyPluginAsync = async (app: FastifyInstance) => {
-  const service = new GalleryService();
-
-  app.get('/gallery', async (request, reply) => {
+export async function galleryController(app: FastifyInstance): Promise<void> {
+  app.get('/gallery', async (request) => {
     const query = galleryListQuerySchema.parse(request.query);
-    const result = await service.list(query);
-    return reply.status(200).send(result);
+    const { data, total } = await listGalleryPhotos(query);
+
+    return paginated(data, { page: query.page, limit: query.limit, total });
   });
 
-  app.get('/gallery/:id', async (request, reply) => {
+  app.get('/gallery/:id', async (request) => {
     const { id } = galleryPhotoParamsSchema.parse(request.params);
-    try {
-      const photo = await service.getById(id);
-      return reply.status(200).send({ data: photo });
-    } catch (error) {
-      if (error instanceof GalleryNotFoundError) {
-        return reply.status(404).send({ message: error.message });
-      }
-      throw error;
-    }
+
+    return ok(await getGalleryPhoto(id));
   });
 
-  app.post('/gallery', async (request, reply) => {
+  app.post('/gallery', async (request) => {
+    const actor = await requirePermission(request, PERMISSIONS.MEDIA_UPLOAD);
     const input = createGalleryPhotoSchema.parse(request.body);
-    const actorId = (request as { user?: { id?: string } }).user?.id ?? '';
-    try {
-      const photo = await service.create(input, actorId);
-      return reply.status(201).send({ data: photo });
-    } catch (error) {
-      if (error instanceof GalleryEventNotFoundError) {
-        return reply.status(400).send({ message: error.message });
-      }
-      throw error;
-    }
+
+    return ok(await createGalleryPhoto(input, actor.id));
   });
 
-  app.patch('/gallery/:id', async (request, reply) => {
+  app.patch('/gallery/:id', async (request) => {
+    const actor = await requirePermission(request, PERMISSIONS.MEDIA_UPLOAD);
     const { id } = galleryPhotoParamsSchema.parse(request.params);
     const input = updateGalleryPhotoSchema.parse(request.body);
-    try {
-      const photo = await service.update(id, input);
-      return reply.status(200).send({ data: photo });
-    } catch (error) {
-      if (error instanceof GalleryNotFoundError) {
-        return reply.status(404).send({ message: error.message });
-      }
-      if (error instanceof GalleryEventNotFoundError) {
-        return reply.status(400).send({ message: error.message });
-      }
-      throw error;
-    }
+
+    return ok(await updateGalleryPhoto(id, input, actor.id));
   });
 
-  app.delete('/gallery/:id', async (request, reply) => {
+  app.delete('/gallery/:id', async (request) => {
+    const actor = await requirePermission(request, PERMISSIONS.MEDIA_DELETE);
     const { id } = galleryPhotoParamsSchema.parse(request.params);
-    try {
-      await service.delete(id);
-      return reply.status(204).send();
-    } catch (error) {
-      if (error instanceof GalleryNotFoundError) {
-        return reply.status(404).send({ message: error.message });
-      }
-      throw error;
-    }
+
+    return ok(await deleteGalleryPhoto(id, actor.id));
   });
-};
+}

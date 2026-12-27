@@ -1,4 +1,4 @@
-﻿import type { FastifyInstance } from 'fastify';
+import type { FastifyInstance } from 'fastify';
 
 import { authController } from '@/modules/auth';
 import { auditController } from '@/modules/audit';

@@ -1,25 +1,34 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 
-export const galleryKindSchema = z.enum(['photo', 'poster']);
+import { paginationQuerySchema } from '../../common/schemas/pagination.schema';
+import { webUrlSchema } from '../../common/schemas/web-url.schema';
+import {
+  GALLERY_KINDS,
+  MAX_GALLERY_DESCRIPTION_LENGTH,
+  MAX_GALLERY_IMAGE_URL_LENGTH,
+  MAX_GALLERY_TITLE_LENGTH,
+} from '../constants';
 
-export const galleryPhotoParamsSchema = z.object({
-  id: z.string().uuid(),
-});
+export const galleryKindSchema = z.enum(GALLERY_KINDS);
 
-export const galleryListQuerySchema = z.object({
-  page: z.coerce.number().int().min(1).default(1),
-  limit: z.coerce.number().int().min(1).max(100).default(20),
-  eventId: z.string().uuid().optional(),
+export const galleryPhotoParamsSchema = z.object({ id: z.uuid() });
+
+export const galleryListQuerySchema = paginationQuerySchema.extend({
+  eventId: z.uuid().optional(),
   kind: galleryKindSchema.optional(),
 });
 
 export const createGalleryPhotoSchema = z.object({
-  title: z.string().trim().min(1).max(200),
+  title: z.string().trim().min(1).max(MAX_GALLERY_TITLE_LENGTH),
   kind: galleryKindSchema,
-  dateTaken: z.string().datetime(),
-  imageUrl: z.string().trim().url().max(2048),
-  description: z.string().trim().min(1).max(500),
-  eventId: z.string().uuid().nullable().optional(),
+  takenOn: z.iso.date(),
+  imageUrl: webUrlSchema.max(MAX_GALLERY_IMAGE_URL_LENGTH),
+  description: z.string().trim().min(1).max(MAX_GALLERY_DESCRIPTION_LENGTH),
+  eventId: z.uuid().nullable().optional(),
 });
 
-export const updateGalleryPhotoSchema = createGalleryPhotoSchema.partial();
+export const updateGalleryPhotoSchema = createGalleryPhotoSchema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: 'At least one field must be provided',
+  });

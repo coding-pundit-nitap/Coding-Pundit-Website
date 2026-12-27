@@ -1,88 +1,79 @@
-﻿import { prisma, type Prisma } from '@pundit/db';
 import type {
   CreateGalleryPhotoInput,
+  GalleryKind,
   GalleryListQuery,
   UpdateGalleryPhotoInput,
 } from '@pundit/contracts';
+import { prisma } from '@pundit/db';
+import type { PrismaClient } from '@pundit/db';
 
-function toPrismaKind(kind: 'photo' | 'poster') {
-  return kind === 'poster' ? 'POSTER' : 'PHOTO';
+type GalleryTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
+
+const DATABASE_KINDS = { photo: 'PHOTO', poster: 'POSTER' } as const satisfies Record<
+  GalleryKind,
+  string
+>;
+
+function toGalleryData({ kind, takenOn, ...fields }: UpdateGalleryPhotoInput) {
+  return {
+    ...fields,
+    ...(kind ? { kind: DATABASE_KINDS[kind] } : {}),
+    ...(takenOn ? { takenOn: new Date(takenOn) } : {}),
+  };
 }
 
-export class GalleryRepository {
-  async list(query: GalleryListQuery) {
-    const where: Prisma.GalleryPhotoWhereInput = {
-      ...(query.eventId ? { eventId: query.eventId } : {}),
-      ...(query.kind ? { kind: toPrismaKind(query.kind) } : {}),
-    };
+export async function findGalleryPhotos({ page, limit, eventId, kind }: GalleryListQuery) {
+  const where = {
+    ...(eventId ? { eventId } : {}),
+    ...(kind ? { kind: DATABASE_KINDS[kind] } : {}),
+  };
 
-    const skip = (query.page - 1) * query.limit;
+  const [photos, total] = await prisma.$transaction([
+    prisma.galleryPhoto.findMany({
+      where,
+      skip: (page - 1) * limit,
+      take: limit,
+      orderBy: [{ takenOn: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }],
+    }),
+    prisma.galleryPhoto.count({ where }),
+  ]);
 
-    const [items, total] = await Promise.all([
-      prisma.galleryPhoto.findMany({
-        where,
-        skip,
-        take: query.limit,
-        orderBy: [{ dateTaken: 'desc' }, { id: 'desc' }],
-      }),
-      prisma.galleryPhoto.count({ where }),
-    ]);
+  return { photos, total };
+}
 
-    return { items, total };
-  }
+export async function findGalleryPhotoById(id: string) {
+  return prisma.galleryPhoto.findUnique({ where: { id } });
+}
 
-  async findById(id: string) {
-    return prisma.galleryPhoto.findUnique({
-      where: { id },
-    });
-  }
+export async function createGalleryPhotoRecord(
+  { kind, takenOn, ...fields }: CreateGalleryPhotoInput,
+  createdById: string,
+  tx: GalleryTransaction,
+) {
+  return tx.galleryPhoto.create({
+    data: {
+      ...fields,
+      kind: DATABASE_KINDS[kind],
+      takenOn: new Date(takenOn),
+      createdById,
+    },
+  });
+}
 
-  async eventExists(eventId: string) {
-    const event = await prisma.event.findUnique({
-      where: { id: eventId },
-      select: { id: true },
-    });
-    return event !== null;
-  }
+export async function updateGalleryPhotoRecord(
+  id: string,
+  input: UpdateGalleryPhotoInput,
+  tx: GalleryTransaction,
+) {
+  return tx.galleryPhoto.update({ where: { id }, data: toGalleryData(input) });
+}
 
-  async create(input: CreateGalleryPhotoInput, createdById: string) {
-    return prisma.galleryPhoto.create({
-      data: {
-        title: input.title,
-        kind: toPrismaKind(input.kind),
-        dateTaken: new Date(input.dateTaken),
-        imageUrl: input.imageUrl,
-        description: input.description,
-        eventId: input.eventId ?? null,
-        createdById,
-      },
-    });
-  }
+export async function deleteGalleryPhotoRecord(id: string, tx: GalleryTransaction) {
+  return tx.galleryPhoto.delete({ where: { id } });
+}
 
-  async update(id: string, input: UpdateGalleryPhotoInput) {
-    const data: Prisma.GalleryPhotoUpdateInput = {
-      ...(input.title !== undefined ? { title: input.title } : {}),
-      ...(input.kind !== undefined ? { kind: toPrismaKind(input.kind) } : {}),
-      ...(input.dateTaken !== undefined ? { dateTaken: new Date(input.dateTaken) } : {}),
-      ...(input.imageUrl !== undefined ? { imageUrl: input.imageUrl } : {}),
-      ...(input.description !== undefined ? { description: input.description } : {}),
-      ...(input.eventId !== undefined
-        ? {
-            event:
-              input.eventId === null ? { disconnect: true } : { connect: { id: input.eventId } },
-          }
-        : {}),
-    };
-
-    return prisma.galleryPhoto.update({
-      where: { id },
-      data,
-    });
-  }
-
-  async delete(id: string) {
-    return prisma.galleryPhoto.delete({
-      where: { id },
-    });
-  }
+export async function withGalleryTransaction<T>(
+  callback: (tx: GalleryTransaction) => Promise<T>,
+): Promise<T> {
+  return prisma.$transaction((tx) => callback(tx));
 }

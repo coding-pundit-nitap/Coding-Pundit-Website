@@ -1,97 +1,119 @@
 import type {
   CreateGalleryPhotoInput,
   GalleryListQuery,
-  GalleryPhotoDto,
+  GalleryPhoto,
   UpdateGalleryPhotoInput,
 } from '@pundit/contracts';
-import { GalleryRepository } from '../repositories/gallery.repository';
 
-export class GalleryNotFoundError extends Error {
-  constructor(id: string) {
-    super(`Gallery photo ${id} not found`);
-    this.name = 'GalleryNotFoundError';
-  }
-}
+import { DATABASE_ERROR_CODES, hasErrorCode, NotFoundError } from '@/lib/errors';
+import { createAuditLog } from '@/modules/audit/services/audit.service';
 
-export class GalleryEventNotFoundError extends Error {
-  constructor(eventId: string) {
-    super(`Event ${eventId} not found`);
-    this.name = 'GalleryEventNotFoundError';
-  }
-}
+import {
+  createGalleryPhotoRecord,
+  deleteGalleryPhotoRecord,
+  findGalleryPhotoById,
+  findGalleryPhotos,
+  updateGalleryPhotoRecord,
+  withGalleryTransaction,
+} from '../repositories/gallery.repository';
 
-type GalleryPhotoRow =
-  Awaited<ReturnType<GalleryRepository['findById']>> extends infer T ? NonNullable<T> : never;
+type GalleryPhotoRecord = NonNullable<Awaited<ReturnType<typeof findGalleryPhotoById>>>;
 
-function toDto(row: GalleryPhotoRow): GalleryPhotoDto {
+function toGalleryPhoto(photo: GalleryPhotoRecord): GalleryPhoto {
   return {
-    id: row.id,
-    title: row.title,
-    kind: row.kind === 'POSTER' ? 'poster' : 'photo',
-    takenOn: row.dateTaken.toISOString(),
-    imageUrl: row.imageUrl,
-    description: row.description ?? '',
-    eventId: row.eventId,
-    createdAt: row.createdAt.toISOString(),
-    updatedAt: row.updatedAt.toISOString(),
+    id: photo.id,
+    title: photo.title,
+    kind: photo.kind === 'POSTER' ? 'poster' : 'photo',
+    takenOn: photo.takenOn.toISOString().slice(0, 10),
+    imageUrl: photo.imageUrl,
+    description: photo.description,
+    eventId: photo.eventId,
   };
 }
 
-export class GalleryService {
-  constructor(private readonly repo = new GalleryRepository()) {}
+function throwMissingRecord(error: unknown): never {
+  if (hasErrorCode(error, DATABASE_ERROR_CODES.RECORD_NOT_FOUND)) {
+    throw new NotFoundError('Gallery photo');
+  }
 
-  async list(query: GalleryListQuery) {
-    const { items, total } = await this.repo.list(query);
-    return {
-      items: items.map(toDto),
-      pagination: {
-        page: query.page,
-        limit: query.limit,
-        total,
-        totalPages: Math.max(1, Math.ceil(total / query.limit)),
+  if (hasErrorCode(error, DATABASE_ERROR_CODES.FOREIGN_KEY_VIOLATION)) {
+    throw new NotFoundError('Event');
+  }
+
+  throw error;
+}
+
+export async function listGalleryPhotos(query: GalleryListQuery) {
+  const { photos, total } = await findGalleryPhotos(query);
+
+  return { data: photos.map(toGalleryPhoto), total };
+}
+
+export async function getGalleryPhoto(id: string) {
+  const photo = await findGalleryPhotoById(id);
+
+  if (!photo) {
+    throw new NotFoundError('Gallery photo');
+  }
+
+  return toGalleryPhoto(photo);
+}
+
+export async function createGalleryPhoto(input: CreateGalleryPhotoInput, actorId: string) {
+  return withGalleryTransaction(async (tx) => {
+    const photo = await createGalleryPhotoRecord(input, actorId, tx).catch(throwMissingRecord);
+
+    await createAuditLog(
+      {
+        actorId,
+        action: 'GALLERY_PHOTO_CREATED',
+        targetType: 'GALLERY_PHOTO',
+        targetId: photo.id,
       },
-    };
-  }
+      tx,
+    );
 
-  async getById(id: string): Promise<GalleryPhotoDto> {
-    const photo = await this.repo.findById(id);
-    if (!photo) {
-      throw new GalleryNotFoundError(id);
-    }
-    return toDto(photo);
-  }
+    return toGalleryPhoto(photo);
+  });
+}
 
-  async create(input: CreateGalleryPhotoInput, createdById: string): Promise<GalleryPhotoDto> {
-    if (input.eventId) {
-      const exists = await this.repo.eventExists(input.eventId);
-      if (!exists) {
-        throw new GalleryEventNotFoundError(input.eventId);
-      }
-    }
-    const created = await this.repo.create(input, createdById);
-    return toDto(created);
-  }
+export async function updateGalleryPhoto(
+  id: string,
+  input: UpdateGalleryPhotoInput,
+  actorId: string,
+) {
+  return withGalleryTransaction(async (tx) => {
+    const photo = await updateGalleryPhotoRecord(id, input, tx).catch(throwMissingRecord);
 
-  async update(id: string, input: UpdateGalleryPhotoInput): Promise<GalleryPhotoDto> {
-    const existing = await this.repo.findById(id);
-    if (!existing) {
-      throw new GalleryNotFoundError(id);
-    }
-    if (input.eventId) {
-      const exists = await this.repo.eventExists(input.eventId);
-      if (!exists) {
-        throw new GalleryEventNotFoundError(input.eventId);
-      }
-    }
-    const updated = await this.repo.update(id, input);
-    return toDto(updated);
-  }
+    await createAuditLog(
+      {
+        actorId,
+        action: 'GALLERY_PHOTO_UPDATED',
+        targetType: 'GALLERY_PHOTO',
+        targetId: id,
+      },
+      tx,
+    );
 
-  async delete(id: string): Promise<void> {
-    const existing = await this.repo.findById(id);
-    if (!existing) {
-      throw new GalleryNotFoundError(id);
-    }
-    await this.repo.delete(id);
-  }
+    return toGalleryPhoto(photo);
+  });
+}
+
+export async function deleteGalleryPhoto(id: string, actorId: string) {
+  return withGalleryTransaction(async (tx) => {
+    const photo = await deleteGalleryPhotoRecord(id, tx).catch(throwMissingRecord);
+
+    await createAuditLog(
+      {
+        actorId,
+        action: 'GALLERY_PHOTO_DELETED',
+        targetType: 'GALLERY_PHOTO',
+        targetId: id,
+        metadata: { title: photo.title },
+      },
+      tx,
+    );
+
+    return { id };
+  });
 }
