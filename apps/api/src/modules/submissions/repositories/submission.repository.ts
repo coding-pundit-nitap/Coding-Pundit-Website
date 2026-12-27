@@ -274,6 +274,9 @@ export async function findUserSubmissionStats(userId: string) {
       where: {
         ...where,
         status: 'ACCEPTED',
+        problem: {
+          status: 'PUBLISHED',
+        },
       },
       distinct: ['problemId'],
       select: {
