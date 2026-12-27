@@ -1,4 +1,4 @@
-export const SUPPORTED_LANGUAGES = ['java'] as const;
+export const SUPPORTED_LANGUAGES = ['c', 'cpp', 'java', 'python'] as const;
 
 export const EXECUTION_MODES = ['run', 'test', 'submit'] as const;
 

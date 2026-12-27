@@ -7,7 +7,6 @@ import { Judge0Client } from './judge0.client';
 const config: Judge0Config = {
   baseUrl: 'http://localhost:2358/',
   apiKey: 'test-api-key',
-  javaLanguageId: 62,
   timeLimitSeconds: 2,
   memoryLimitKB: 128000,
   pollingIntervalMs: 1000,
@@ -28,7 +27,7 @@ describe('Judge0Client', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new Judge0Client(config);
-    const token = await client.createSubmission('public class Main {}', 'hello');
+    const token = await client.createSubmission('java', 'public class Main {}', 'hello');
 
     expect(token).toBe('submission-123');
     expect(fetchMock).toHaveBeenCalledWith(
@@ -52,6 +51,24 @@ describe('Judge0Client', () => {
     });
   });
 
+  it.each([
+    ['c', 50, '-lm'],
+    ['cpp', 54, '-std=c++17'],
+    ['java', 62, undefined],
+    ['python', 71, undefined],
+  ] as const)('sends %s code to the matching compiler', async (language, id, options) => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(new Response(JSON.stringify({ token: 'token' }), { status: 201 }));
+    vi.stubGlobal('fetch', fetchMock);
+
+    await new Judge0Client(config).createSubmission(language, 'code', '');
+
+    const body = JSON.parse(fetchMock.mock.calls[0]?.[1].body as string);
+    expect(body.language_id).toBe(id);
+    expect(body.compiler_options).toBe(options);
+  });
+
   it('uses custom execution limits when provided', async () => {
     const fetchMock = vi
       .fn()
@@ -61,7 +78,7 @@ describe('Judge0Client', () => {
     vi.stubGlobal('fetch', fetchMock);
 
     const client = new Judge0Client(config);
-    await client.createSubmission('public class Main {}', '', {
+    await client.createSubmission('java', 'public class Main {}', '', {
       timeLimitMs: 5000,
       memoryLimitKB: 256000,
     });
@@ -78,7 +95,7 @@ describe('Judge0Client', () => {
 
     const client = new Judge0Client(config);
 
-    await expect(client.createSubmission('code', '')).rejects.toThrow(
+    await expect(client.createSubmission('java', 'code', '')).rejects.toThrow(
       'Judge0 submission failed with HTTP 500',
     );
   });
@@ -91,7 +108,7 @@ describe('Judge0Client', () => {
 
     const client = new Judge0Client(config);
 
-    await expect(client.createSubmission('code', '')).rejects.toThrow(
+    await expect(client.createSubmission('java', 'code', '')).rejects.toThrow(
       'Judge0 did not return a submission token',
     );
   });

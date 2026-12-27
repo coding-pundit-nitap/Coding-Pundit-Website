@@ -1,4 +1,6 @@
-import { JUDGE0_REQUEST_TIMEOUT_MS } from '../../constants';
+import type { ExecutionRequest } from '@pundit/contracts/judge';
+
+import { JUDGE0_LANGUAGES, JUDGE0_REQUEST_TIMEOUT_MS } from '../../constants';
 import type { Judge0Config } from '../../interfaces';
 
 interface Judge0CreateSubmissionResponse {
@@ -29,10 +31,12 @@ export class Judge0Client {
   }
 
   async createSubmission(
+    language: ExecutionRequest['language'],
     sourceCode: string,
     stdin: string,
     limits?: { timeLimitMs?: number; memoryLimitKB?: number },
   ): Promise<string> {
+    const { id, compilerOptions } = JUDGE0_LANGUAGES[language];
     const response = await fetch(
       `${this.config.baseUrl.replace(/\/+$/, '')}/submissions/?base64_encoded=false&wait=false`,
       {
@@ -41,7 +45,8 @@ export class Judge0Client {
         signal: AbortSignal.timeout(JUDGE0_REQUEST_TIMEOUT_MS),
         body: JSON.stringify({
           source_code: sourceCode,
-          language_id: this.config.javaLanguageId,
+          language_id: id,
+          compiler_options: compilerOptions,
           stdin,
           cpu_time_limit: (limits?.timeLimitMs ?? this.config.timeLimitSeconds * 1000) / 1000,
           memory_limit: limits?.memoryLimitKB ?? this.config.memoryLimitKB,

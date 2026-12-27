@@ -11,13 +11,12 @@ export function createExecutionProvider(config: Env): ExecutionProvider {
     return new MockExecutionProvider();
   }
 
-  if (!config.JUDGE0_BASE_URL || !config.JUDGE0_JAVA_LANGUAGE_ID) {
-    throw new Error('Judge0 provider requires JUDGE0_BASE_URL and JUDGE0_JAVA_LANGUAGE_ID.');
+  if (!config.JUDGE0_BASE_URL) {
+    throw new Error('Judge0 provider requires JUDGE0_BASE_URL.');
   }
 
   return new Judge0ExecutionProvider({
     baseUrl: config.JUDGE0_BASE_URL,
-    javaLanguageId: config.JUDGE0_JAVA_LANGUAGE_ID,
     ...(config.JUDGE0_API_KEY ? { apiKey: config.JUDGE0_API_KEY } : {}),
     timeLimitSeconds: DEFAULT_TIME_LIMIT_MS / 1000,
     memoryLimitKB: DEFAULT_MEMORY_LIMIT_KB,

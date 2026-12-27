@@ -20,10 +20,17 @@ export class Judge0ExecutionProvider implements ExecutionProvider {
     }
 
     try {
-      const token = await this.client.createSubmission(request.sourceCode, request.stdin, {
-        ...(options?.timeLimitMs !== undefined ? { timeLimitMs: options?.timeLimitMs } : {}),
-        ...(options?.memoryLimitKB !== undefined ? { memoryLimitKB: options?.memoryLimitKB } : {}),
-      });
+      const token = await this.client.createSubmission(
+        request.language,
+        request.sourceCode,
+        request.stdin,
+        {
+          ...(options?.timeLimitMs !== undefined ? { timeLimitMs: options?.timeLimitMs } : {}),
+          ...(options?.memoryLimitKB !== undefined
+            ? { memoryLimitKB: options?.memoryLimitKB }
+            : {}),
+        },
+      );
 
       const result = await this.polling.waitForResult(token, options?.timeLimitMs);
 
