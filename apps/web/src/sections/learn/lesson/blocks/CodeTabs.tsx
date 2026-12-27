@@ -2,7 +2,7 @@
 
 import { buttonVariants } from '@pundit/ui';
 
-import { useLocalValue, writeLocal } from '@/features/learn';
+import { useLocalValue, writeLocal } from '@/lib/local-store';
 import type { CodeLanguage, LessonCodeSample } from '@/features/learn';
 
 const LANGUAGE_KEY = 'pundit:learn-language';

@@ -1,3 +1,5 @@
+import type { ExecutionRequest } from '@pundit/contracts/judge';
+
 import type { SubmissionHistoryItem } from '@pundit/contracts';
 
 type SubmissionStatus = SubmissionHistoryItem['status'];
@@ -40,9 +42,16 @@ export const RUN_SIGN_IN_TITLE = 'Log in to run your code';
 export const RUN_SIGN_IN_DESCRIPTION =
   'Your code stays here and will be waiting when you come back.';
 
-export const LANGUAGE_LABELS: Record<string, string> = {
+export const LANGUAGE_LABELS: Record<ExecutionRequest['language'], string> = {
+  c: 'C',
+  cpp: 'C++',
   java: 'Java',
+  python: 'Python',
 };
+
+export const DEFAULT_LANGUAGE: ExecutionRequest['language'] = 'java';
+
+export const LANGUAGE_STORAGE_KEY = 'pundit:editor-language';
 
 export const MISSING_METRIC_LABEL = '—';
 

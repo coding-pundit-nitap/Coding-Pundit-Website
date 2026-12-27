@@ -29,11 +29,11 @@ export function useCodeDraft(id: string, starterCode: string) {
     () => readDraft(key),
     () => null,
   );
-  const [editedCode, setEditedCode] = useState<string | null>(null);
-  const code = editedCode ?? (savedCode || starterCode);
+  const [editedCode, setEditedCode] = useState<{ key: string; code: string } | null>(null);
+  const code = editedCode?.key === key ? editedCode.code : savedCode || starterCode;
 
   function changeCode(nextCode: string) {
-    setEditedCode(nextCode);
+    setEditedCode({ key, code: nextCode });
     writeDraft(key, nextCode);
   }
 

@@ -4,8 +4,12 @@ import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 
 import type { SubmissionExecutionResponse } from '@pundit/contracts';
-import type { ExecutionRequest, ExecutionResult } from '@pundit/contracts/judge';
-import { Button } from '@pundit/ui';
+import {
+  type ExecutionRequest,
+  type ExecutionResult,
+  SUPPORTED_LANGUAGES,
+} from '@pundit/contracts/judge';
+import { Button, Select } from '@pundit/ui';
 
 import { SignInPrompt } from '@/features/auth';
 import {
@@ -13,11 +17,14 @@ import {
   executeSubmission,
   formatExecutionTime,
   formatMemory,
+  LANGUAGE_LABELS,
   RUN_SIGN_IN_DESCRIPTION,
   RUN_SIGN_IN_TITLE,
   runCode,
+  STARTER_CODE,
   RunResult,
   useCodeDraft,
+  useEditorLanguage,
 } from '@/features/problems';
 import { ApiRequestError } from '@/lib/api';
 
@@ -29,7 +36,7 @@ import {
   EDITOR_RESET_CONFIRMATION,
   EDITOR_RESET_LABEL,
   EXECUTION_ERROR,
-  JAVA_STARTER_CODE,
+  LANGUAGE_FIELD_LABEL,
 } from './ProblemEditor.constants';
 import type { ProblemEditorProps } from './ProblemEditor.interface';
 import { SubmissionResult } from './SubmissionResult';
@@ -49,7 +56,9 @@ export function ProblemEditor({
   memoryLimitKB,
   dailyChallenge,
 }: ProblemEditorProps) {
-  const { code, changeCode, isChanged } = useCodeDraft(problemId, JAVA_STARTER_CODE);
+  const { language, changeLanguage } = useEditorLanguage();
+  const starterCode = STARTER_CODE[language];
+  const { code, changeCode, isChanged } = useCodeDraft(`${problemId}:${language}`, starterCode);
   const [stdin, setStdin] = useState('');
   const [result, setResult] = useState<SubmissionExecutionResponse | null>(null);
   const [runResult, setRunResult] = useState<ExecutionResult | null>(null);
@@ -73,11 +82,11 @@ export function ProblemEditor({
 
     try {
       if (mode === 'run') {
-        setRunResult(await runCode({ language: 'java', mode, sourceCode: code, stdin }));
+        setRunResult(await runCode({ language, mode, sourceCode: code, stdin }));
       } else {
         setResult(
           await executeSubmission({
-            language: 'java',
+            language,
             mode,
             sourceCode: code,
             problemId,
@@ -97,7 +106,7 @@ export function ProblemEditor({
   }
 
   function handleReset() {
-    if (window.confirm(EDITOR_RESET_CONFIRMATION)) changeCode(JAVA_STARTER_CODE);
+    if (window.confirm(EDITOR_RESET_CONFIRMATION)) changeCode(starterCode);
   }
 
   return (
@@ -108,22 +117,37 @@ export function ProblemEditor({
         <div>
           <h2 className="text-foreground text-xl font-semibold">Code Editor</h2>
           <p className="text-muted-foreground mt-1 text-xs">
-            Java · Time limit {formatExecutionTime(timeLimitMs)} · Memory limit{' '}
+            Time limit {formatExecutionTime(timeLimitMs)} · Memory limit{' '}
             {formatMemory(memoryLimitKB)}
           </p>
         </div>
 
-        {isChanged && (
-          <Button variant="ghost" size="sm" onClick={handleReset}>
-            {EDITOR_RESET_LABEL}
-          </Button>
-        )}
+        <div className="flex items-center gap-2">
+          {isChanged && (
+            <Button variant="ghost" size="sm" onClick={handleReset}>
+              {EDITOR_RESET_LABEL}
+            </Button>
+          )}
+          <Select
+            aria-label={LANGUAGE_FIELD_LABEL}
+            value={language}
+            disabled={pendingMode !== null}
+            onChange={(event) => changeLanguage(event.target.value)}
+            className="w-32"
+          >
+            {SUPPORTED_LANGUAGES.map((option) => (
+              <option key={option} value={option}>
+                {LANGUAGE_LABELS[option]}
+              </option>
+            ))}
+          </Select>
+        </div>
       </div>
 
       <div className="border-border overflow-hidden rounded-lg border">
         <MonacoEditor
           height={EDITOR_HEIGHT}
-          language="java"
+          language={language}
           theme="vs-dark"
           value={code}
           onChange={(value) => changeCode(value ?? '')}
