@@ -7,7 +7,7 @@ import {
 const KILOBYTES_PER_MEGABYTE = 1000;
 
 export function formatLanguage(language: string): string {
-  return LANGUAGE_LABELS[language.toLowerCase()] ?? language;
+  return (LANGUAGE_LABELS as Record<string, string>)[language.toLowerCase()] ?? language;
 }
 
 export function formatExecutionTime(milliseconds: number | null): string {

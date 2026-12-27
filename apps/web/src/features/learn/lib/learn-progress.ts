@@ -5,7 +5,7 @@ import { z } from 'zod';
 
 import type { LearnProgress } from '../interfaces/progress.interface';
 
-import { readLocal, useLocalValue, writeLocal } from './local-store';
+import { readLocal, useLocalValue, writeLocal } from '@/lib/local-store';
 
 const PROGRESS_KEY = 'pundit:learn-progress';
 

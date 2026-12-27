@@ -25,5 +25,8 @@ export const SUBMISSION_CODE_HEIGHT = '520px';
 export const SUBMISSION_COPIED_MS = 2000;
 
 export const EDITOR_LANGUAGES: Record<string, string> = {
+  c: 'c',
+  cpp: 'cpp',
   java: 'java',
+  python: 'python',
 };

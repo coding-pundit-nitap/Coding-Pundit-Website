@@ -40,10 +40,13 @@ async function forwardAuthRequest(request: Request, context: AuthRouteContext): 
     );
   }
 
-  const requestOrigin = new URL(request.url).origin;
+  const allowedOrigins = [new URL(request.url).origin, new URL(env.siteUrl).origin];
   const originHeader = request.headers.get('origin');
 
-  if (['POST', 'PATCH', 'DELETE'].includes(request.method) && originHeader !== requestOrigin) {
+  if (
+    ['POST', 'PATCH', 'DELETE'].includes(request.method) &&
+    (!originHeader || !allowedOrigins.includes(originHeader))
+  ) {
     return failure('This request could not be verified.', 403, 'FORBIDDEN');
   }
 

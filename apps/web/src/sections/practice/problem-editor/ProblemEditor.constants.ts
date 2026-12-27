@@ -1,14 +1,3 @@
-export const JAVA_STARTER_CODE = `import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        Scanner sc = new Scanner(System.in);
-
-        // Write your solution here
-
-    }
-}`;
-
 export const EDITOR_HEIGHT = '420px';
 
 export const EDITOR_ACTIONS = [
@@ -16,6 +5,8 @@ export const EDITOR_ACTIONS = [
   { mode: 'test', label: 'Test', pendingLabel: 'Testing…', variant: 'outline' },
   { mode: 'submit', label: 'Submit', pendingLabel: 'Submitting…', variant: 'primary' },
 ] as const;
+
+export const LANGUAGE_FIELD_LABEL = 'Programming language';
 
 export const EDITOR_RESET_LABEL = 'Reset code';
 

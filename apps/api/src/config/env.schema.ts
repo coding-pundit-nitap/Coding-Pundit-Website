@@ -19,10 +19,6 @@ export const envSchema = z
       z.string().url().optional(),
     ),
     JUDGE0_API_KEY: z.string().optional(),
-    JUDGE0_JAVA_LANGUAGE_ID: z.preprocess(
-      (value) => (value === '' ? undefined : value),
-      z.coerce.number().int().positive().optional(),
-    ),
     CLOUDINARY_CLOUD_NAME: z.preprocess(
       (value) => (value === '' ? undefined : value),
       z.string().min(1).optional(),
