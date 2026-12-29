@@ -255,6 +255,41 @@ export async function findUserSubmissionById(id: string, userId: string) {
   });
 }
 
+export async function countUserSolvedProblems(userId: string): Promise<number> {
+  const solvedProblems = await prisma.submission.findMany({
+    where: {
+      userId,
+      mode: 'SUBMIT',
+      status: 'ACCEPTED',
+      problem: {
+        status: 'PUBLISHED',
+      },
+    },
+    distinct: ['problemId'],
+    select: {
+      problemId: true,
+    },
+  });
+
+  return solvedProblems.length;
+}
+
+export async function findUserAcceptedSubmissionDates(userId: string): Promise<Date[]> {
+  const submissions = await prisma.submission.findMany({
+    where: {
+      userId,
+      mode: 'SUBMIT',
+      status: 'ACCEPTED',
+    },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      createdAt: true,
+    },
+  });
+
+  return submissions.map((submission) => submission.createdAt);
+}
+
 export async function findUserSubmissionStats(userId: string) {
   const where = {
     userId,
@@ -270,19 +305,7 @@ export async function findUserSubmissionStats(userId: string) {
         status: 'ACCEPTED',
       },
     }),
-    prisma.submission.findMany({
-      where: {
-        ...where,
-        status: 'ACCEPTED',
-        problem: {
-          status: 'PUBLISHED',
-        },
-      },
-      distinct: ['problemId'],
-      select: {
-        problemId: true,
-      },
-    }),
+    countUserSolvedProblems(userId),
     prisma.submission.groupBy({
       by: ['language'],
       where,
@@ -298,7 +321,7 @@ export async function findUserSubmissionStats(userId: string) {
   return {
     totalSubmissions,
     acceptedSubmissions,
-    solvedProblems: solvedProblems.length,
+    solvedProblems,
     languageStats: languageStats.map((item) => ({
       language: item.language,
       submissions: item._count._all,
