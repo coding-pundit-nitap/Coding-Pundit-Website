@@ -6,6 +6,7 @@ import {
   eventListQuerySchema,
   eventParamsSchema,
   eventSlugParamsSchema,
+  submitEventResultsSchema,
   updateEventSchema,
   PERMISSIONS,
 } from '@pundit/contracts';
@@ -23,7 +24,9 @@ import {
   registerForEvent,
   getEventRegistrationStatus,
   listEventAttendees,
+  submitEventResults,
 } from '../services/event.service';
+import { getLeaderboard } from '../services/leaderboard.service';
 
 export async function eventController(app: FastifyInstance): Promise<void> {
   app.get('/events', async (request) => {
@@ -31,6 +34,10 @@ export async function eventController(app: FastifyInstance): Promise<void> {
     const result = await listPublishedEvents(query);
 
     return paginated(result.data, result.pagination);
+  });
+
+  app.get('/leaderboard', async () => {
+    return ok(await getLeaderboard());
   });
 
   app.get('/events/admin', async (request) => {
@@ -62,6 +69,14 @@ export async function eventController(app: FastifyInstance): Promise<void> {
     const result = await listEventAttendees(id, query);
 
     return paginated(result.data, result.pagination);
+  });
+
+  app.put('/events/:id/results', async (request) => {
+    const actor = await requirePermission(request, PERMISSIONS.CONTENT_WRITE);
+    const { id } = eventParamsSchema.parse(request.params);
+    const input = submitEventResultsSchema.parse(request.body);
+
+    return ok(await submitEventResults(id, input, actor.id));
   });
 
   app.get('/events/:slug', async (request) => {

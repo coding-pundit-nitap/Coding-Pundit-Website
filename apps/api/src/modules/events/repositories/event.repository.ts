@@ -1,6 +1,11 @@
 import { prisma } from '@pundit/db';
 import type { PrismaClient } from '@pundit/db';
-import type { CreateEventInput, EventListQuery, UpdateEventInput } from '@pundit/contracts';
+import type {
+  CreateEventInput,
+  EventListQuery,
+  EventResultEntryInput,
+  UpdateEventInput,
+} from '@pundit/contracts';
 import { containsText } from '@/lib/search';
 
 type EventTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
@@ -184,4 +189,44 @@ export async function findEventAttendees(eventId: string, input: { page: number;
     })),
     total,
   };
+}
+
+export async function replaceEventResults(
+  eventId: string,
+  results: EventResultEntryInput[],
+  db: EventDbClient = prisma,
+) {
+  await db.eventResult.deleteMany({ where: { eventId } });
+
+  if (results.length > 0) {
+    await db.eventResult.createMany({
+      data: results.map((entry) => ({
+        eventId,
+        participantName: entry.participantName,
+        rollNumber: entry.rollNumber,
+        score: entry.score,
+      })),
+    });
+  }
+
+  return db.eventResult.findMany({
+    where: { eventId },
+    orderBy: [{ score: 'desc' }, { rollNumber: 'asc' }],
+  });
+}
+
+export async function findPublishedEventResults() {
+  return prisma.eventResult.findMany({
+    where: {
+      event: {
+        status: 'PUBLISHED',
+      },
+    },
+    orderBy: [{ updatedAt: 'desc' }, { createdAt: 'desc' }],
+    select: {
+      participantName: true,
+      rollNumber: true,
+      score: true,
+    },
+  });
 }

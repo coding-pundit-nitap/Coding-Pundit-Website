@@ -365,6 +365,7 @@ model Event {
   publishedAt DateTime?
   registrations EventRegistration[]
   galleryPhotos GalleryPhoto[]
+  results       EventResult[]
 
   createdAt   DateTime  @default(now())
   updatedAt   DateTime  @updatedAt
@@ -429,6 +430,22 @@ model EventRegistration {
   @@index([userId, registeredAt])
   @@index([eventId, registeredAt])
   @@map("event_registrations")
+}
+
+model EventResult {
+  id              String   @id @default(uuid()) @db.Uuid
+  eventId         String   @db.Uuid
+  event           Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  participantName String
+  rollNumber      String
+  score           Int
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([eventId, rollNumber])
+  @@index([rollNumber])
+  @@map("event_results")
 }
 
 
