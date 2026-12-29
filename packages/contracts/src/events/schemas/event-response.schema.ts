@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { eventCategorySchema, eventStatusSchema } from './event.schema';
+import { eventCategorySchema, eventDifficultySchema, eventStatusSchema } from './event.schema';
 
 export const eventResponseSchema = z.object({
   id: z.uuid(),
@@ -9,6 +9,7 @@ export const eventResponseSchema = z.object({
   summary: z.string(),
   description: z.string(),
   category: eventCategorySchema,
+  difficulty: eventDifficultySchema.nullable(),
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime().nullable(),
   location: z.string(),

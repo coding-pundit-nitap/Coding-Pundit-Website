@@ -10,6 +10,8 @@ export const EVENT_CATEGORIES = [
 
 export const EVENT_STATUSES = ['DRAFT', 'PUBLISHED', 'ARCHIVED'] as const;
 
+export const EVENT_DIFFICULTIES = ['beginner', 'intermediate', 'advanced'] as const;
+
 export const RESERVED_EVENT_SLUGS = ['admin', 'leaderboard'];
 
 export const EVENT_END_BEFORE_START_MESSAGE = 'Event end date must be after its start date';

@@ -23,19 +23,39 @@ function updateEventData(input: UpdateEventInput) {
 }
 
 export async function findEvents(input: EventListQuery, publishedOnly = false) {
+  const now = new Date();
+
+  const timeCondition =
+    publishedOnly && input.when === 'upcoming'
+      ? {
+          OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: now } }],
+        }
+      : publishedOnly && input.when === 'past'
+        ? {
+            OR: [{ endsAt: { lt: now } }, { endsAt: null, startsAt: { lt: now } }],
+          }
+        : undefined;
+
+  const conditions = [
+    ...(input.search
+      ? [
+          {
+            OR: [
+              { title: containsText(input.search) },
+              { summary: containsText(input.search) },
+              { description: containsText(input.search) },
+            ],
+          },
+        ]
+      : []),
+    ...(timeCondition ? [timeCondition] : []),
+  ];
+
   const where = {
     ...(publishedOnly ? { status: 'PUBLISHED' as const } : {}),
     ...(input.status && !publishedOnly ? { status: input.status } : {}),
     ...(input.category ? { category: input.category } : {}),
-    ...(input.search
-      ? {
-          OR: [
-            { title: containsText(input.search) },
-            { summary: containsText(input.search) },
-            { description: containsText(input.search) },
-          ],
-        }
-      : {}),
+    ...(conditions.length > 0 ? { AND: conditions } : {}),
   };
 
   const [events, total] = await prisma.$transaction([
@@ -43,7 +63,10 @@ export async function findEvents(input: EventListQuery, publishedOnly = false) {
       where,
       skip: (input.page - 1) * input.limit,
       take: input.limit,
-      orderBy: [{ startsAt: 'asc' }, { id: 'asc' }],
+      orderBy:
+        publishedOnly && input.when === 'past'
+          ? [{ startsAt: 'desc' }, { id: 'desc' }]
+          : [{ startsAt: 'asc' }, { id: 'asc' }],
     }),
     prisma.event.count({ where }),
   ]);
