@@ -1,14 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
-  countUserSolvedProblems,
+  countUserSolvedProgress,
   findUserAcceptedSubmissionDates,
 } from '../repositories/submission.repository';
 
 import { calculateStreak, getUserStreak } from './submission-streak.service';
 
 vi.mock('../repositories/submission.repository', () => ({
-  countUserSolvedProblems: vi.fn(),
+  countUserSolvedProgress: vi.fn(),
   findUserAcceptedSubmissionDates: vi.fn(),
 }));
 
@@ -118,18 +118,31 @@ describe('submission streak service', () => {
     expect(result.week[3]).toEqual({ day: 'THU', isSolved: true });
   });
 
-  it('loads accepted submission dates and solved count from repository for the user', async () => {
+  it('loads accepted submission dates and solved progress count from repository for the user', async () => {
     const now = new Date('2026-12-30T10:00:00.000Z');
     vi.mocked(findUserAcceptedSubmissionDates).mockResolvedValue([
       new Date('2026-12-30T06:00:00.000Z'),
     ]);
-    vi.mocked(countUserSolvedProblems).mockResolvedValue(4);
+    vi.mocked(countUserSolvedProgress).mockResolvedValue(4);
 
     const result = await getUserStreak('user-1', now);
 
     expect(findUserAcceptedSubmissionDates).toHaveBeenCalledWith('user-1');
-    expect(countUserSolvedProblems).toHaveBeenCalledWith('user-1');
+    expect(countUserSolvedProgress).toHaveBeenCalledWith('user-1');
     expect(result.currentStreak).toBe(1);
     expect(result.problemsSolved).toBe(4);
+  });
+
+  it('uses My Progress solved count even when accepted submissions exist without solved progress', async () => {
+    const now = new Date('2026-12-30T10:00:00.000Z');
+    vi.mocked(findUserAcceptedSubmissionDates).mockResolvedValue([
+      new Date('2026-12-30T06:00:00.000Z'),
+    ]);
+    vi.mocked(countUserSolvedProgress).mockResolvedValue(0);
+
+    const result = await getUserStreak('user-1', now);
+
+    expect(result.currentStreak).toBe(1);
+    expect(result.problemsSolved).toBe(0);
   });
 });

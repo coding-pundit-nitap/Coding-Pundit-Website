@@ -255,25 +255,6 @@ export async function findUserSubmissionById(id: string, userId: string) {
   });
 }
 
-export async function countUserSolvedProblems(userId: string): Promise<number> {
-  const solvedProblems = await prisma.submission.findMany({
-    where: {
-      userId,
-      mode: 'SUBMIT',
-      status: 'ACCEPTED',
-      problem: {
-        status: 'PUBLISHED',
-      },
-    },
-    distinct: ['problemId'],
-    select: {
-      problemId: true,
-    },
-  });
-
-  return solvedProblems.length;
-}
-
 export async function findUserAcceptedSubmissionDates(userId: string): Promise<Date[]> {
   const submissions = await prisma.submission.findMany({
     where: {
@@ -305,7 +286,19 @@ export async function findUserSubmissionStats(userId: string) {
         status: 'ACCEPTED',
       },
     }),
-    countUserSolvedProblems(userId),
+    prisma.submission.findMany({
+      where: {
+        ...where,
+        status: 'ACCEPTED',
+        problem: {
+          status: 'PUBLISHED',
+        },
+      },
+      distinct: ['problemId'],
+      select: {
+        problemId: true,
+      },
+    }),
     prisma.submission.groupBy({
       by: ['language'],
       where,
@@ -321,7 +314,7 @@ export async function findUserSubmissionStats(userId: string) {
   return {
     totalSubmissions,
     acceptedSubmissions,
-    solvedProblems,
+    solvedProblems: solvedProblems.length,
     languageStats: languageStats.map((item) => ({
       language: item.language,
       submissions: item._count._all,
@@ -329,9 +322,22 @@ export async function findUserSubmissionStats(userId: string) {
   };
 }
 
+function publishedProblemProgressWhere(userId: string) {
+  return { userId, problem: { status: 'PUBLISHED' as const } };
+}
+
+export async function countUserSolvedProgress(userId: string): Promise<number> {
+  return prisma.problemProgress.count({
+    where: {
+      ...publishedProblemProgressWhere(userId),
+      status: 'SOLVED',
+    },
+  });
+}
+
 export async function findUserProblemProgress(userId: string) {
   return prisma.problemProgress.findMany({
-    where: { userId, problem: { status: 'PUBLISHED' } },
+    where: publishedProblemProgressWhere(userId),
     orderBy: { lastAttemptAt: 'desc' },
     select: {
       status: true,

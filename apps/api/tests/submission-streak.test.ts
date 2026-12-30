@@ -138,7 +138,7 @@ describe('GET /api/v1/submissions/streak', () => {
     });
   });
 
-  it('calculates consecutive-day streak, counts same-day submissions once, and matches stats solved count', async () => {
+  it('calculates consecutive-day streak, counts same-day submissions once, and matches My Progress solved count', async () => {
     const { cookie, userId } = await createMember();
     const problemOne = await createPublishedProblem(userId);
     const problemTwo = await createPublishedProblem(userId);
@@ -148,18 +148,48 @@ describe('GET /api/v1/submissions/streak', () => {
     await insertSubmission({ userId, problemId: problemTwo.id, createdAt: istDateAt(0, 9) });
     await insertSubmission({ userId, problemId: problemOne.id, createdAt: istDateAt(0, 15) });
 
-    const [streakResponse, statsResponse] = await Promise.all([
+    await prisma.problemProgress.createMany({
+      data: [
+        { userId, problemId: problemOne.id, status: 'SOLVED', solvedAt: istDateAt(-2, 10) },
+        { userId, problemId: problemTwo.id, status: 'SOLVED', solvedAt: istDateAt(0, 9) },
+      ],
+    });
+
+    const [streakResponse, progressResponse] = await Promise.all([
       app.inject({ method: 'GET', url: '/api/v1/submissions/streak', headers: { cookie } }),
-      app.inject({ method: 'GET', url: '/api/v1/submissions/stats', headers: { cookie } }),
+      app.inject({ method: 'GET', url: '/api/v1/submissions/progress', headers: { cookie } }),
     ]);
+
+    const progressSolvedCount = (progressResponse.json().data as Array<{ status: string }>).filter(
+      (item) => item.status === 'SOLVED',
+    ).length;
 
     expect(streakResponse.statusCode).toBe(200);
     expect(streakResponse.json().data.currentStreak).toBe(3);
     expect(streakResponse.json().data.longestStreak).toBe(3);
-    expect(streakResponse.json().data.problemsSolved).toBe(
-      statsResponse.json().data.solvedProblems,
-    );
+    expect(streakResponse.json().data.problemsSolved).toBe(progressSolvedCount);
     expect(streakResponse.json().data.problemsSolved).toBe(2);
+  });
+
+  it('keeps problemsSolved consistent with My Progress when accepted submissions lack a problemProgress record', async () => {
+    const { cookie, userId } = await createMember();
+    const problem = await createPublishedProblem(userId);
+
+    await insertSubmission({ userId, problemId: problem.id, createdAt: istDateAt(0, 10) });
+
+    const [streakResponse, progressResponse] = await Promise.all([
+      app.inject({ method: 'GET', url: '/api/v1/submissions/streak', headers: { cookie } }),
+      app.inject({ method: 'GET', url: '/api/v1/submissions/progress', headers: { cookie } }),
+    ]);
+
+    const progressSolvedCount = (progressResponse.json().data as Array<{ status: string }>).filter(
+      (item) => item.status === 'SOLVED',
+    ).length;
+
+    expect(streakResponse.statusCode).toBe(200);
+    expect(streakResponse.json().data.currentStreak).toBe(1);
+    expect(streakResponse.json().data.problemsSolved).toBe(progressSolvedCount);
+    expect(streakResponse.json().data.problemsSolved).toBe(0);
   });
 
   it('handles submissions around midnight in IST correctly', async () => {

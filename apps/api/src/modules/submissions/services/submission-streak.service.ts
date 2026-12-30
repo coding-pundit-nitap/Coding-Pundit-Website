@@ -1,7 +1,7 @@
 import { STREAK_WEEKDAYS, streakSchema, type Streak } from '@pundit/contracts';
 
 import {
-  countUserSolvedProblems,
+  countUserSolvedProgress,
   findUserAcceptedSubmissionDates,
 } from '../repositories/submission.repository';
 
@@ -87,7 +87,7 @@ export function calculateStreak(
 export async function getUserStreak(userId: string, now: Date = new Date()): Promise<Streak> {
   const [acceptedDates, problemsSolved] = await Promise.all([
     findUserAcceptedSubmissionDates(userId),
-    countUserSolvedProblems(userId),
+    countUserSolvedProgress(userId),
   ]);
 
   return calculateStreak(acceptedDates, problemsSolved, now);
