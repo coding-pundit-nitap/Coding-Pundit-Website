@@ -26,11 +26,11 @@ export async function findEvents(input: EventListQuery, publishedOnly = false) {
   const now = new Date();
 
   const timeCondition =
-    publishedOnly && input.when === 'upcoming'
+    input.when === 'upcoming'
       ? {
           OR: [{ endsAt: { gte: now } }, { endsAt: null, startsAt: { gte: now } }],
         }
-      : publishedOnly && input.when === 'past'
+      : input.when === 'past'
         ? {
             OR: [{ endsAt: { lt: now } }, { endsAt: null, startsAt: { lt: now } }],
           }
@@ -64,7 +64,7 @@ export async function findEvents(input: EventListQuery, publishedOnly = false) {
       skip: (input.page - 1) * input.limit,
       take: input.limit,
       orderBy:
-        publishedOnly && input.when === 'past'
+        input.when === 'past'
           ? [{ startsAt: 'desc' }, { id: 'desc' }]
           : [{ startsAt: 'asc' }, { id: 'asc' }],
     }),

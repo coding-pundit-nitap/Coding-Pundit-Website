@@ -47,7 +47,7 @@ export const updateEventSchema = z
     summary: eventFields.summary.optional(),
     description: eventFields.description.optional(),
     category: eventFields.category.optional(),
-    difficulty: eventFields.difficulty,
+    difficulty: eventDifficultySchema.nullable().optional(),
     startsAt: eventFields.startsAt.optional(),
     endsAt: eventFields.endsAt,
     location: eventFields.location.optional(),
