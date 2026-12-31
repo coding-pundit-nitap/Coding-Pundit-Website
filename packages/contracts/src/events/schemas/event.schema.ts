@@ -5,6 +5,7 @@ import { z } from 'zod';
 
 import {
   EVENT_CATEGORIES,
+  EVENT_DIFFICULTIES,
   EVENT_END_BEFORE_START_MESSAGE,
   EVENT_STATUSES,
   MAX_EVENT_DESCRIPTION_LENGTH,
@@ -15,6 +16,7 @@ import {
 } from '../constants';
 
 export const eventCategorySchema = z.enum(EVENT_CATEGORIES);
+export const eventDifficultySchema = z.enum(EVENT_DIFFICULTIES);
 export const eventStatusSchema = z.enum(EVENT_STATUSES);
 
 const eventFields = {
@@ -23,6 +25,7 @@ const eventFields = {
   summary: z.string().trim().min(1).max(MAX_EVENT_SUMMARY_LENGTH),
   description: z.string().trim().min(1).max(MAX_EVENT_DESCRIPTION_LENGTH),
   category: eventCategorySchema,
+  difficulty: eventDifficultySchema.optional(),
   startsAt: z.string().datetime(),
   endsAt: z.string().datetime().nullable().optional(),
   location: z.string().trim().min(2).max(200),
@@ -44,6 +47,7 @@ export const updateEventSchema = z
     summary: eventFields.summary.optional(),
     description: eventFields.description.optional(),
     category: eventFields.category.optional(),
+    difficulty: eventDifficultySchema.nullable().optional(),
     startsAt: eventFields.startsAt.optional(),
     endsAt: eventFields.endsAt,
     location: eventFields.location.optional(),
@@ -58,6 +62,7 @@ export const updateEventSchema = z
 export const eventListQuerySchema = paginationQuerySchema.extend({
   search: z.string().trim().min(1).max(100).optional(),
   category: eventCategorySchema.optional(),
+  when: z.enum(['upcoming', 'past']).optional(),
   status: eventStatusSchema.optional(),
 });
 
