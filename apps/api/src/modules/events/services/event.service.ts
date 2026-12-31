@@ -1,7 +1,9 @@
 import {
   EVENT_END_BEFORE_START_MESSAGE,
+  eventResultSchema,
   type CreateEventInput,
   type EventListQuery,
+  type SubmitEventResultsInput,
   type UpdateEventInput,
 } from '@pundit/contracts';
 
@@ -33,6 +35,7 @@ import {
   upsertEventRegistration,
   findEventRegistration,
   findEventAttendees,
+  replaceEventResults,
 } from '../repositories/event.repository';
 
 interface EventDates {
@@ -236,4 +239,41 @@ export async function listEventAttendees(eventId: string, input: { page: number;
       totalPages: Math.ceil(total / input.limit),
     },
   };
+}
+
+export async function submitEventResults(
+  eventId: string,
+  input: SubmitEventResultsInput,
+  actor: ContentActor,
+) {
+  return withEventTransaction(async (tx) => {
+    const existing = await lockEvent(eventId, tx);
+
+    if (!existing) {
+      throw new NotFoundError('Event');
+    }
+
+    assertCanEditItem(actor, { ...input, status: undefined }, existing.status);
+
+    const saved = await replaceEventResults(eventId, input.results, tx);
+
+    await createAuditLog(
+      {
+        actorId: actor.id,
+        action: 'EVENT_RESULTS_SUBMITTED',
+        targetType: 'EVENT',
+        targetId: eventId,
+        metadata: { count: input.results.length },
+      },
+      tx,
+    );
+
+    return saved.map((row) =>
+      eventResultSchema.parse({
+        ...row,
+        createdAt: row.createdAt.toISOString(),
+        updatedAt: row.updatedAt.toISOString(),
+      }),
+    );
+  });
 }
