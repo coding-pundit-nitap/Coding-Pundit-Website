@@ -76,7 +76,7 @@ export async function eventController(app: FastifyInstance): Promise<void> {
     const { id } = eventParamsSchema.parse(request.params);
     const input = submitEventResultsSchema.parse(request.body);
 
-    return ok(await submitEventResults(id, input, actor.id));
+    return ok(await submitEventResults(id, input, actor));
   });
 
   app.get('/events/:slug', async (request) => {

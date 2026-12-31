@@ -20,3 +20,5 @@ export const MAX_EVENT_TITLE_LENGTH = 150;
 export const MAX_EVENT_SLUG_LENGTH = 180;
 export const MAX_EVENT_SUMMARY_LENGTH = 500;
 export const MAX_EVENT_DESCRIPTION_LENGTH = 50_000;
+// PostgreSQL 32-bit signed integer max (Prisma Int)
+export const MAX_EVENT_RESULT_SCORE = 2_147_483_647;

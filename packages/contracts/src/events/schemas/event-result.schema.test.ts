@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
+import { MAX_EVENT_RESULT_SCORE } from '../constants';
 import { submitEventResultsSchema } from './event-result.schema';
 
 describe('submitEventResultsSchema', () => {
@@ -38,6 +39,35 @@ describe('submitEventResultsSchema', () => {
     expect(
       submitEventResultsSchema.safeParse({
         results: [{ participantName: 'Student One', rollNumber: 'CS24B029', score: 10.5 }],
+      }).success,
+    ).toBe(false);
+  });
+
+  it('accepts valid scores up to the database maximum and rejects scores above it', () => {
+    expect(
+      submitEventResultsSchema.safeParse({
+        results: [
+          { participantName: 'Student One', rollNumber: 'CS24B029', score: 0 },
+          { participantName: 'Student Two', rollNumber: 'EC24B010', score: MAX_EVENT_RESULT_SCORE },
+        ],
+      }).success,
+    ).toBe(true);
+
+    expect(
+      submitEventResultsSchema.safeParse({
+        results: [
+          {
+            participantName: 'Student One',
+            rollNumber: 'CS24B029',
+            score: MAX_EVENT_RESULT_SCORE + 1,
+          },
+        ],
+      }).success,
+    ).toBe(false);
+
+    expect(
+      submitEventResultsSchema.safeParse({
+        results: [{ participantName: 'Student One', rollNumber: 'CS24B029', score: 3_000_000_000 }],
       }).success,
     ).toBe(false);
   });

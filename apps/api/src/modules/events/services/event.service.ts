@@ -244,7 +244,7 @@ export async function listEventAttendees(eventId: string, input: { page: number;
 export async function submitEventResults(
   eventId: string,
   input: SubmitEventResultsInput,
-  actorId: string,
+  actor: ContentActor,
 ) {
   return withEventTransaction(async (tx) => {
     const existing = await lockEvent(eventId, tx);
@@ -253,11 +253,13 @@ export async function submitEventResults(
       throw new NotFoundError('Event');
     }
 
+    assertCanEditItem(actor, { ...input, status: undefined }, existing.status);
+
     const saved = await replaceEventResults(eventId, input.results, tx);
 
     await createAuditLog(
       {
-        actorId,
+        actorId: actor.id,
         action: 'EVENT_RESULTS_SUBMITTED',
         targetType: 'EVENT',
         targetId: eventId,

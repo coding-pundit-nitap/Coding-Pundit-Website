@@ -170,11 +170,21 @@ describe('Event results and leaderboard API', () => {
       },
     });
     expect(negativeScore.statusCode).toBe(422);
+
+    const overflowScore = await app.inject({
+      method: 'PUT',
+      url: `/api/v1/events/${event.id}/results`,
+      headers: { cookie: admin.cookie },
+      payload: {
+        results: [{ participantName: 'Alice', rollNumber: 'CS24B001', score: 3_000_000_000 }],
+      },
+    });
+    expect(overflowScore.statusCode).toBe(422);
   });
 
-  it('allows an admin with content:write to submit and replace event results with audit logging', async () => {
+  it('allows content:write for unpublished events, but requires content:publish for published events', async () => {
     const writer = await createUser(false);
-    const role = await prisma.role.create({
+    const writerRole = await prisma.role.create({
       data: {
         slug: `writer-${randomUUID()}`,
         name: 'Writer',
@@ -182,14 +192,52 @@ describe('Event results and leaderboard API', () => {
         users: { create: { userId: writer.userId } },
       },
     });
-    roleIds.push(role.id);
+    roleIds.push(writerRole.id);
 
-    const event = await createEvent(writer.userId);
+    const draftEvent = await createEvent(writer.userId, 'DRAFT');
+    const publishedEvent = await createEvent(writer.userId, 'PUBLISHED');
+
+    const draftSubmit = await app.inject({
+      method: 'PUT',
+      url: `/api/v1/events/${draftEvent.id}/results`,
+      headers: { cookie: writer.cookie },
+      payload: {
+        results: [{ participantName: 'Alice', rollNumber: 'cs24b001', score: 100 }],
+      },
+    });
+    expect(draftSubmit.statusCode).toBe(200);
+    expect(draftSubmit.json().data[0].rollNumber).toBe('CS24B001');
+
+    const publishedRejected = await app.inject({
+      method: 'PUT',
+      url: `/api/v1/events/${publishedEvent.id}/results`,
+      headers: { cookie: writer.cookie },
+      payload: {
+        results: [{ participantName: 'Alice', rollNumber: 'cs24b001', score: 100 }],
+      },
+    });
+    expect(publishedRejected.statusCode).toBe(403);
+
+    const publisher = await createUser(false);
+    const publisherRole = await prisma.role.create({
+      data: {
+        slug: `publisher-${randomUUID()}`,
+        name: 'Publisher',
+        permissions: {
+          create: [
+            { permission: PERMISSIONS.CONTENT_WRITE },
+            { permission: PERMISSIONS.CONTENT_PUBLISH },
+          ],
+        },
+        users: { create: { userId: publisher.userId } },
+      },
+    });
+    roleIds.push(publisherRole.id);
 
     const firstSubmit = await app.inject({
       method: 'PUT',
-      url: `/api/v1/events/${event.id}/results`,
-      headers: { cookie: writer.cookie },
+      url: `/api/v1/events/${publishedEvent.id}/results`,
+      headers: { cookie: publisher.cookie },
       payload: {
         results: [
           { participantName: 'Alice', rollNumber: 'cs24b001', score: 100 },
@@ -204,8 +252,8 @@ describe('Event results and leaderboard API', () => {
 
     const secondSubmit = await app.inject({
       method: 'PUT',
-      url: `/api/v1/events/${event.id}/results`,
-      headers: { cookie: writer.cookie },
+      url: `/api/v1/events/${publishedEvent.id}/results`,
+      headers: { cookie: publisher.cookie },
       payload: {
         results: [{ participantName: 'Charlie', rollNumber: 'ME24B003', score: 120 }],
       },
@@ -215,11 +263,15 @@ describe('Event results and leaderboard API', () => {
     expect(secondSubmit.json().data).toHaveLength(1);
     expect(secondSubmit.json().data[0].rollNumber).toBe('ME24B003');
 
-    const stored = await prisma.eventResult.findMany({ where: { eventId: event.id } });
+    const stored = await prisma.eventResult.findMany({ where: { eventId: publishedEvent.id } });
     expect(stored).toHaveLength(1);
 
     const auditLogs = await prisma.auditLog.findMany({
-      where: { actorId: writer.userId, action: 'EVENT_RESULTS_SUBMITTED', targetId: event.id },
+      where: {
+        actorId: publisher.userId,
+        action: 'EVENT_RESULTS_SUBMITTED',
+        targetId: publishedEvent.id,
+      },
     });
     expect(auditLogs).toHaveLength(2);
   });

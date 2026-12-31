@@ -1,11 +1,14 @@
 import { z } from 'zod';
 
 import { fullNameSchema, rollNumberSchema } from '../../auth/schemas/student.schema';
+import { MAX_EVENT_RESULT_SCORE } from '../constants';
+
+const eventResultScoreSchema = z.number().int().nonnegative().max(MAX_EVENT_RESULT_SCORE);
 
 export const eventResultEntryInputSchema = z.object({
   participantName: fullNameSchema,
   rollNumber: rollNumberSchema,
-  score: z.number().int().nonnegative(),
+  score: eventResultScoreSchema,
 });
 
 export const submitEventResultsSchema = z
@@ -36,7 +39,7 @@ export const eventResultSchema = z.object({
   eventId: z.uuid(),
   participantName: z.string(),
   rollNumber: rollNumberSchema,
-  score: z.number().int().nonnegative(),
+  score: eventResultScoreSchema,
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
 });
