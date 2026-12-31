@@ -13,6 +13,7 @@ import { ok, paginated } from '@/lib/http';
 import { getUserSubmission, listUserSubmissions } from '../services/submission-history.service';
 import { getUserSubmissionStats } from '../services/submission-stats.service';
 import { getUserProblemProgress } from '../services/submission-progress.service';
+import { getUserStreak } from '../services/submission-streak.service';
 import { createAndExecuteSubmission } from '../services/submission.service';
 
 export async function submissionController(app: FastifyInstance): Promise<void> {
@@ -41,6 +42,12 @@ export async function submissionController(app: FastifyInstance): Promise<void> 
     const user = await getAuthenticatedUser(request);
 
     return ok(await getUserSubmissionStats(user.id));
+  });
+
+  app.get('/submissions/streak', async (request) => {
+    const user = await getAuthenticatedUser(request);
+
+    return ok(await getUserStreak(user.id));
   });
 
   app.get('/submissions/progress', async (request) => {

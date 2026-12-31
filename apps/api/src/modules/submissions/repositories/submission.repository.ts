@@ -255,6 +255,22 @@ export async function findUserSubmissionById(id: string, userId: string) {
   });
 }
 
+export async function findUserAcceptedSubmissionDates(userId: string): Promise<Date[]> {
+  const submissions = await prisma.submission.findMany({
+    where: {
+      userId,
+      mode: 'SUBMIT',
+      status: 'ACCEPTED',
+    },
+    orderBy: { createdAt: 'desc' },
+    select: {
+      createdAt: true,
+    },
+  });
+
+  return submissions.map((submission) => submission.createdAt);
+}
+
 export async function findUserSubmissionStats(userId: string) {
   const where = {
     userId,
@@ -306,9 +322,22 @@ export async function findUserSubmissionStats(userId: string) {
   };
 }
 
+function publishedProblemProgressWhere(userId: string) {
+  return { userId, problem: { status: 'PUBLISHED' as const } };
+}
+
+export async function countUserSolvedProgress(userId: string): Promise<number> {
+  return prisma.problemProgress.count({
+    where: {
+      ...publishedProblemProgressWhere(userId),
+      status: 'SOLVED',
+    },
+  });
+}
+
 export async function findUserProblemProgress(userId: string) {
   return prisma.problemProgress.findMany({
-    where: { userId, problem: { status: 'PUBLISHED' } },
+    where: publishedProblemProgressWhere(userId),
     orderBy: { lastAttemptAt: 'desc' },
     select: {
       status: true,
