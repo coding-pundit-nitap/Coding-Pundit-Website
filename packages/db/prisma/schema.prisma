@@ -38,6 +38,7 @@ model User {
   problemProgress  ProblemProgress[]
   eventRegistrations EventRegistration[]
   galleryPhotos      GalleryPhoto[]
+  dailyChallengeSolves  DailyChallengeSolve[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -382,12 +383,27 @@ model DailyChallenge {
   number    Int      @unique
   problemId String   @db.Uuid
   problem   Problem  @relation(fields: [problemId], references: [id], onDelete: Restrict)
+  solves    DailyChallengeSolve[]
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   @@index([problemId])
   @@map("daily_challenges")
+}
+
+model DailyChallengeSolve {
+  id               String         @id @default(uuid()) @db.Uuid
+  dailyChallengeId String         @db.Uuid
+  dailyChallenge   DailyChallenge @relation(fields: [dailyChallengeId], references: [id], onDelete: Cascade)
+  userId           String         @db.Uuid
+  user             User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  startedAt        DateTime       @default(now())
+  solvedAt         DateTime?
+
+  @@unique([dailyChallengeId, userId])
+  @@index([dailyChallengeId, solvedAt, startedAt])
+  @@map("daily_challenge_solves")
 }
 
 enum ProblemProgressStatus {
