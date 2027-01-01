@@ -6,9 +6,7 @@ import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { buildApp } from '@/app';
 import { getDailyChallengeDateInfo } from '@/modules/daily-challenge/lib/daily-challenge-date';
-import {
-  recordAcceptedDailyChallengeSolve,
-} from '@/modules/daily-challenge/repositories/daily-challenge.repository';
+import { recordAcceptedDailyChallengeSolve } from '@/modules/daily-challenge/repositories/daily-challenge.repository';
 import { createTestStudentDetails } from './helpers/registration';
 
 describe('Daily Challenge API', () => {
@@ -321,66 +319,63 @@ describe('Daily Challenge API', () => {
     expect(todayChallenge!.number).toBeLessThan(tomorrowChallenge!.number);
   });
 
-  it(
-    'records the first daily challenge start and returns only today’s fastest solvers',
-    async () => {
-      const admin = await createUser(true);
-      await createPublishedProblem(admin.cookie);
-      const dateKey = getDailyChallengeDateInfo().dateKey;
-      challengeDates.push(dateKey);
-      const challengeResponse = await app.inject({ method: 'GET', url: '/api/v1/daily-challenge' });
-      expect(challengeResponse.statusCode).toBe(200);
+  it('records the first daily challenge start and returns only today’s fastest solvers', async () => {
+    const admin = await createUser(true);
+    await createPublishedProblem(admin.cookie);
+    const dateKey = getDailyChallengeDateInfo().dateKey;
+    challengeDates.push(dateKey);
+    const challengeResponse = await app.inject({ method: 'GET', url: '/api/v1/daily-challenge' });
+    expect(challengeResponse.statusCode).toBe(200);
 
-      const empty = await app.inject({ method: 'GET', url: '/api/v1/daily-challenge/top-solvers' });
-      expect(empty.statusCode).toBe(200);
-      expect(empty.json().data).toEqual([]);
+    const empty = await app.inject({ method: 'GET', url: '/api/v1/daily-challenge/top-solvers' });
+    expect(empty.statusCode).toBe(200);
+    expect(empty.json().data).toEqual([]);
 
-      const unauthenticated = await app.inject({
-        method: 'POST',
-        url: '/api/v1/daily-challenge/start',
-      });
-      expect(unauthenticated.statusCode).toBe(401);
+    const unauthenticated = await app.inject({
+      method: 'POST',
+      url: '/api/v1/daily-challenge/start',
+    });
+    expect(unauthenticated.statusCode).toBe(401);
 
-      const firstStart = await app.inject({
-        method: 'POST',
-        url: '/api/v1/daily-challenge/start',
-        headers: { cookie: admin.cookie },
-      });
-      const originalStartedAt = firstStart.json().data.startedAt;
+    const firstStart = await app.inject({
+      method: 'POST',
+      url: '/api/v1/daily-challenge/start',
+      headers: { cookie: admin.cookie },
+    });
+    const originalStartedAt = firstStart.json().data.startedAt;
 
-      await new Promise((resolve) => setTimeout(resolve, 10));
-      const secondStart = await app.inject({
-        method: 'POST',
-        url: '/api/v1/daily-challenge/start',
-        headers: { cookie: admin.cookie },
-      });
-      expect(secondStart.json().data.startedAt).toBe(originalStartedAt);
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    const secondStart = await app.inject({
+      method: 'POST',
+      url: '/api/v1/daily-challenge/start',
+      headers: { cookie: admin.cookie },
+    });
+    expect(secondStart.json().data.startedAt).toBe(originalStartedAt);
 
-      const challenge = await prisma.dailyChallenge.findUnique({ where: { date: dateKey } });
-      await recordAcceptedDailyChallengeSolve({
-        userId: admin.userId,
-        problemId: challenge!.problemId,
-        submittedAt: new Date(new Date(originalStartedAt).getTime() + 45_000),
-      });
+    const challenge = await prisma.dailyChallenge.findUnique({ where: { date: dateKey } });
+    await recordAcceptedDailyChallengeSolve({
+      userId: admin.userId,
+      problemId: challenge!.problemId,
+      submittedAt: new Date(new Date(originalStartedAt).getTime() + 45_000),
+    });
 
-      const topSolvers = await app.inject({
-        method: 'GET',
-        url: '/api/v1/daily-challenge/top-solvers',
-      });
-      expect(topSolvers.statusCode).toBe(200);
-      expect(topSolvers.json().data).toEqual([
-        {
-          id: admin.userId,
-          rank: 1,
-          fullName: 'Daily Challenge Test User',
-          avatarUrl: null,
-          timeTakenSeconds: 45,
-          status: 'SOLVED',
-        },
-      ]);
-      expect(topSolvers.body).not.toContain('rollNumber');
-    },
-  );
+    const topSolvers = await app.inject({
+      method: 'GET',
+      url: '/api/v1/daily-challenge/top-solvers',
+    });
+    expect(topSolvers.statusCode).toBe(200);
+    expect(topSolvers.json().data).toEqual([
+      {
+        id: admin.userId,
+        rank: 1,
+        fullName: 'Daily Challenge Test User',
+        avatarUrl: null,
+        timeTakenSeconds: 45,
+        status: 'SOLVED',
+      },
+    ]);
+    expect(topSolvers.body).not.toContain('rollNumber');
+  });
 
   it('rejects unauthenticated admin scheduling', async () => {
     const response = await app.inject({

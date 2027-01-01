@@ -1,9 +1,7 @@
 import { prisma } from '@pundit/db';
 import type { PrismaClient, SubmissionMode, SubmissionStatus } from '@pundit/db';
 
-import {
-  recordAcceptedDailyChallengeSolve,
-} from '@/modules/daily-challenge/repositories/daily-challenge.repository';
+import { recordAcceptedDailyChallengeSolve } from '@/modules/daily-challenge/repositories/daily-challenge.repository';
 
 type SubmissionTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
