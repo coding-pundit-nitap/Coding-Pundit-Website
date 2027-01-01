@@ -5,8 +5,10 @@ import { createAuditLog } from '@/modules/audit/services/audit.service';
 
 import {
   countDailyChallengeSolves,
+  createDailyChallengeStart,
   createDailyChallengeRecord,
   findDailyChallengeByDate,
+  findDailyChallengeTopSolvers,
   findPublishedProblem,
   findPublishedProblemsForDailyChallenge,
   updateDailyChallengeProblem,
@@ -151,4 +153,43 @@ export async function scheduleDailyChallenge(
       title: challenge.problem.title,
     };
   });
+}
+
+export async function startDailyChallenge(userId: string, now: Date = new Date()) {
+  const { dateKey } = getDailyChallengeDateInfo(now);
+  const challenge = await findDailyChallengeByDate(dateKey);
+  if (!challenge || challenge.problem.status !== 'PUBLISHED') {
+    throw new NotFoundError('Daily challenge');
+  }
+
+  return createDailyChallengeStart({ dailyChallengeId: challenge.id, userId });
+}
+
+export async function getDailyChallengeTopSolvers(now: Date = new Date()) {
+  const { dateKey } = getDailyChallengeDateInfo(now);
+  const challenge = await findDailyChallengeTopSolvers(dateKey);
+
+  return (challenge?.solves ?? [])
+    .filter((solve) => solve.solvedAt !== null)
+    .sort((a, b) => {
+      const aSeconds = a.solvedAt!.getTime() - a.startedAt.getTime();
+      const bSeconds = b.solvedAt!.getTime() - b.startedAt.getTime();
+      return (
+        aSeconds - bSeconds ||
+        a.solvedAt!.getTime() - b.solvedAt!.getTime() ||
+        a.id.localeCompare(b.id)
+      );
+    })
+    .slice(0, 5)
+    .map((solve, index) => ({
+      id: solve.user.id,
+      rank: index + 1,
+      fullName: solve.user.fullName,
+      avatarUrl: solve.user.avatarUrl,
+      timeTakenSeconds: Math.max(
+        0,
+        Math.floor((solve.solvedAt!.getTime() - solve.startedAt.getTime()) / 1000),
+      ),
+      status: 'SOLVED' as const,
+    }));
 }

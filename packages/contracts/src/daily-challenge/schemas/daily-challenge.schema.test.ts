@@ -75,7 +75,6 @@ describe('topSolverSchema', () => {
     rank: 1,
     fullName: 'Student One',
     avatarUrl: 'https://example.com/avatar.png',
-    rollNumber: 'ME25B001',
     timeTakenSeconds: 272,
     status: 'SOLVED',
   };
@@ -106,7 +105,6 @@ describe('topSolversResponseSchema', () => {
           rank: 1,
           fullName: 'Student One',
           avatarUrl: null,
-          rollNumber: null,
           timeTakenSeconds: 272,
           status: 'SOLVED',
         },

@@ -115,3 +115,61 @@ export async function countDailyChallengeSolves(
 
   return solvedMembers.length;
 }
+
+export function createDailyChallengeStart(data: { dailyChallengeId: string; userId: string }) {
+  return prisma.dailyChallengeSolve.upsert({
+    where: { dailyChallengeId_userId: data },
+    create: data,
+    update: {},
+    select: { startedAt: true },
+  });
+}
+
+export function findDailyChallengeTopSolvers(date: Date) {
+  return prisma.dailyChallenge.findFirst({
+    where: { date, problem: { status: 'PUBLISHED' } },
+    select: {
+      solves: {
+        where: { solvedAt: { not: null }, user: { status: 'ACTIVE' } },
+        select: {
+          id: true,
+          startedAt: true,
+          solvedAt: true,
+          user: { select: { id: true, fullName: true, avatarUrl: true } },
+        },
+      },
+    },
+  });
+}
+
+export async function recordAcceptedDailyChallengeSolve(data: {
+  userId: string;
+  problemId: string;
+  submittedAt: Date;
+}, db: DailyChallengeDb = prisma) {
+  const istDate = new Date(data.submittedAt.getTime() + 5.5 * 60 * 60 * 1000);
+  const date = new Date(
+    Date.UTC(istDate.getUTCFullYear(), istDate.getUTCMonth(), istDate.getUTCDate()),
+  );
+  const challenge = await db.dailyChallenge.findUnique({
+    where: { date },
+    select: { id: true, problemId: true },
+  });
+  if (!challenge || challenge.problemId !== data.problemId) return;
+
+  await db.dailyChallengeSolve.createMany({
+    data: [
+      {
+        dailyChallengeId: challenge.id,
+        userId: data.userId,
+        startedAt: data.submittedAt,
+        solvedAt: data.submittedAt,
+      },
+    ],
+    skipDuplicates: true,
+  });
+  await db.dailyChallengeSolve.updateMany({
+    where: { dailyChallengeId: challenge.id, userId: data.userId, solvedAt: null },
+    data: { solvedAt: data.submittedAt },
+  });
+}
