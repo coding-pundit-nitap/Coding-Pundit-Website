@@ -142,11 +142,14 @@ export function findDailyChallengeTopSolvers(date: Date) {
   });
 }
 
-export async function recordAcceptedDailyChallengeSolve(data: {
-  userId: string;
-  problemId: string;
-  submittedAt: Date;
-}, db: DailyChallengeDb = prisma) {
+export async function recordAcceptedDailyChallengeSolve(
+  data: {
+    userId: string;
+    problemId: string;
+    submittedAt: Date;
+  },
+  db: DailyChallengeDb = prisma,
+) {
   const istDate = new Date(data.submittedAt.getTime() + 5.5 * 60 * 60 * 1000);
   const date = new Date(
     Date.UTC(istDate.getUTCFullYear(), istDate.getUTCMonth(), istDate.getUTCDate()),

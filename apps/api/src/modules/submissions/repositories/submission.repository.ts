@@ -1,7 +1,9 @@
 import { prisma } from '@pundit/db';
 import type { PrismaClient, SubmissionMode, SubmissionStatus } from '@pundit/db';
 
-import { recordAcceptedDailyChallengeSolve } from '@/modules/daily-challenge/repositories/daily-challenge.repository';
+import {
+  recordAcceptedDailyChallengeSolve,
+} from '@/modules/daily-challenge/repositories/daily-challenge.repository';
 
 type SubmissionTransaction = Parameters<Parameters<PrismaClient['$transaction']>[0]>[0];
 
@@ -159,11 +161,14 @@ export async function completeSubmissionRecord(
     if (completed.mode === 'SUBMIT' && completed.status !== 'INTERNAL_ERROR') {
       await recordAttempt(completed, tx);
       if (completed.status === 'ACCEPTED') {
-        await recordAcceptedDailyChallengeSolve({
-          userId: completed.userId,
-          problemId: completed.problemId,
-          submittedAt: completed.updatedAt,
-        }, tx);
+        await recordAcceptedDailyChallengeSolve(
+          {
+            userId: completed.userId,
+            problemId: completed.problemId,
+            submittedAt: completed.updatedAt,
+          },
+          tx,
+        );
       }
     }
 
